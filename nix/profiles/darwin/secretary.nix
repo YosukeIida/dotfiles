@@ -9,7 +9,7 @@
   imports = [
     ./office.nix
     # 秘書の作業者を herdr-core の端末で起こし、ホストの Herdr app から見て介入するため。
-    (import ./herdr-core.nix { inherit username homedir privateDir; })
+    (import ./herdr-core.nix { inherit username homedir; })
   ];
 
   homebrew.brews = [

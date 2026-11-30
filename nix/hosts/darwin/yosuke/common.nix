@@ -604,7 +604,7 @@ in
     ./printers.nix
     ./codexbar.nix
     ./homebrew.nix
-    (import ../../../profiles/darwin/herdr-core.nix { inherit username homedir privateDir; })
+    (import ../../../profiles/darwin/herdr-core.nix { inherit username homedir; })
   ];
 
   environment.interactiveShellInit = ''
