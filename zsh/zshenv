@@ -46,6 +46,35 @@ if [[ -n "${SSH_CONNECTION}" ]] && ! [[ -o login ]] && [[ -d /opt/homebrew/bin ]
 fi
 dot_path_priority
 
+# SSH の `herdr-core connect` が止まっている core を起動すると、その core は sshd の
+# Background セッションに属し、端末の中で login キーチェーンが使えない（上流 herdr-core #104）。
+# 接続の前に launchd の agent に core を起こさせ、起こせなければ core を起動させずに断る。
+# Herdr app の UI から足した登録も Pocket の強制コマンドもこの zsh -c を通るので、接続元の
+# 設定（hc machine add --via）には頼らない。~/.ssh/rc に置かないのは、Herdr と関係のない
+# SSH でも、意図して止めた core を起こしてしまうため。
+if [[ $OSTYPE == darwin* && -n $SSH_CONNECTION ]] \
+  && [[ $ZSH_EXECUTION_STRING == *herdr-core*connect* || $ZSH_EXECUTION_STRING == *hc\ connect* ]]; then
+  _herdr_core_up() {
+    pgrep -aqf '^/.*/(herdr-core|hc) --hc-launchd ' && return 0
+    # launchd の agent の `serve` は core を切り離して約 0.1 秒で終わるので、1 秒後にも居るものだけを数える。
+    pgrep -aqf '^/.*/(herdr-core|hc) serve$' && sleep 1 && pgrep -aqf '^/.*/(herdr-core|hc) serve$'
+  }
+  if ! _herdr_core_up; then
+    # 止めた直後は前の core がロックを持ち、入れ替えの直後は launchd の最初の起動が落ちるので、16 秒まで起こし直す。
+    for _i in {1..8}; do
+      launchctl kickstart "gui/${UID}/com.yosuke.herdr-core" >/dev/null 2>&1
+      sleep 2
+      _herdr_core_up && break
+    done
+    if ! _herdr_core_up; then
+      print -u2 "herdr-core is not running and launchd could not start it in the login session (log in on this Mac's screen first); refusing to start it from SSH"
+      exit 75
+    fi
+  fi
+  unfunction _herdr_core_up
+  unset _i
+fi
+
 # Figma PAT for figma-console-mcp (expires 2026-09-21; managed by agenix)
 [[ -r "${HOME}/.config/figma/pat" ]] && export FIGMA_ACCESS_TOKEN="$(<"${HOME}/.config/figma/pat")"
 
