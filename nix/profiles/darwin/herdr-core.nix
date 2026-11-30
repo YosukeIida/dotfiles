@@ -22,7 +22,7 @@ in
   '';
 
   # herdr-core のサーバを Aqua のセッションで起こす。SSH の connect にサーバを起こさせると、
-  # その端末では login キーチェーンが使えない（接続元に herdr-core-via を挟んで防ぐ）。
+  # その端末では login キーチェーンが使えない（接続される側の zsh/zshenv が、connect の前に launchd に起こさせて防ぐ）。
   # core は更新のたびに自分で起動し直し、元のプロセスは 0 で終わるので、KeepAlive は
   # 異常終了のときだけにする（true だと、既に動いているサーバを見て 0 で終わる起動を繰り返す）。
   launchd.user.agents.herdrCore = {
