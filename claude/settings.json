@@ -58,7 +58,8 @@
     "anthropic-skills:interactive-textbook-generator-v2": "off",
     "anthropic-skills:japanese-scientific-writing": "off",
     "anthropic-skills:morning": "off",
-    "anthropic-skills:zemi-report-critique": "off"
+    "anthropic-skills:zemi-report-critique": "off",
+    "anthropic-skills:make": "off"
   },
   "hooks": {
     "PreToolUse": [
@@ -270,7 +271,8 @@
     "qa-guide@claude-qamods": true,
     "cite-resolve@cite-resolve": true,
     "herdr-agent-view@dotfiles-local": true,
-    "slash-substring@dotfiles-local": true
+    "slash-substring@dotfiles-local": true,
+    "egatari@egatari": true
   },
   "extraKnownMarketplaces": {
     "YosukeIida": {
@@ -319,6 +321,12 @@
       "source": {
         "source": "github",
         "repo": "anthropics/claude-plugins-community"
+      }
+    },
+    "egatari": {
+      "source": {
+        "source": "github",
+        "repo": "egatari/egatari-studio"
       }
     },
     "ponytail": {

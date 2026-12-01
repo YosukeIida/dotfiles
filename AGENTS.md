@@ -37,3 +37,4 @@ public 側のコードが private の実体を前提にしている箇所。priv
 - plugin は `claude/settings.json` の `enabledPlugins` が正で、`claude/install-plugins.sh` が `darwin-switch` 時に同期する（削除も追従する）
 - `darwin-switch` の実体は `sudo darwin-rebuild switch --flake .#<attr>`。attr 名は各機の `hostname -s` と一致させる
 - Claude Code / Codex のアカウント切替は `tools/agent-switch/`（設計と検証記録は同 README）
+- Claude Code の Bash ツールは `CLAUDE_CODE_SHELL=bash` で bash で動く（人の端末は zsh）。agent のコマンドから使う関数・alias は `zsh/zshrc` に書かず、bash と zsh の両方で動く構文で `shell/common.sh` に書く（`~/.bashrc` と zshrc の両方が source する）。`zsh/zshenv` の非対話シェル用の処理は Bash ツールでは走らない
