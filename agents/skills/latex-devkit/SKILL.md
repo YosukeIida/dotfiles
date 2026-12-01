@@ -5,16 +5,16 @@ allowed-tools: Bash(make:*), Bash(docker:*)
 metadata:
     vendor-repo: TMLlaboratory/latex-devkit
     vendor-path: skills/latex-devkit/SKILL.md
-    vendor-commit: a65e238f463fe5356fb2f785d185bdc30bd827a0
+    vendor-commit: bef4502552701b64129d48d5175ff6e7840530b5
 ---
 
 # latex-devkit 操作スキル
 
 ## 前提
 
-このスキルは [latex-devkit](https://github.com/YosukeIida/latex-devkit) を
+このスキルは [latex-devkit](https://github.com/TMLlaboratory/latex-devkit) を
 ローカルに clone してあることを想定する。clone 先のパスを `$LATEX_DEVKIT_DIR`
-として参照する（例: `~/workspace/github.com/YosukeIida/latex-devkit`）。
+として参照する（例: `~/workspace/github.com/TMLlaboratory/latex-devkit`）。
 
 Docker + TeX Live によるローカルビルド環境。
 

@@ -122,7 +122,7 @@ GWS_MULTI_ACCOUNT_REV="e73dcbb12e581c51a259e0d5bf827b684faf997a"
 # description に差し替える。
 LATEX_DEVKIT_REPO="TMLlaboratory/latex-devkit"
 LATEX_DEVKIT_PATH="skills/latex-devkit/SKILL.md"
-LATEX_DEVKIT_REV="a65e238f463fe5356fb2f785d185bdc30bd827a0"
+LATEX_DEVKIT_REV="bef4502552701b64129d48d5175ff6e7840530b5"
 
 # nihongo: 日本語の文章を人が書く文に近づける skill（AnIT012/nihongo、MIT）。
 # upstream は marketplace を配らず、skill 本体が repo 内の nihongo/ にあるため vendor する。
