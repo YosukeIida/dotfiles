@@ -146,6 +146,18 @@ TSUZURI_PATH="skills/tsuzuri/SKILL.md"
 TSUZURI_EXTRA="skills/tsuzuri/references/checklist.md:references/checklist.md skills/tsuzuri/references/cold-read.md:references/cold-read.md skills/tsuzuri/references/cold-reader-prompt.md:references/cold-reader-prompt.md skills/tsuzuri/references/intent-quality.md:references/intent-quality.md skills/tsuzuri/references/requirements-and-design.md:references/requirements-and-design.md skills/tsuzuri/references/review-load.md:references/review-load.md skills/tsuzuri/references/session-log-prompt.md:references/session-log-prompt.md skills/tsuzuri/references/tag-vocabulary.md:references/tag-vocabulary.md skills/tsuzuri/references/templates/README.md:references/templates/README.md skills/tsuzuri/references/templates/ブログとエッセイ.md:references/templates/ブログとエッセイ.md skills/tsuzuri/references/templates/仕事の報告と提案.md:references/templates/仕事の報告と提案.md skills/tsuzuri/references/words.tsv:references/words.tsv skills/tsuzuri/scripts/tsuzuri.py:scripts/tsuzuri.py"
 TSUZURI_REV="61e346b5d491b6b25b9b4be28f9496fdfc14789a"
 
+# ux-interaction-review / ux-review（NickCrew/claude-cortex、MIT）: アプリの UX review の基準
+# （状態の網羅・操作の作法・ユーザビリティのヒューリスティック・WCAG）。アプリの操作やコードの読みは
+# 既存の道具に任せ、判定の基準だけをこの 2 つから借りる（2026-12-01 に Ararat の UX review の検討で採用）。
+# REV は各ディレクトリを最後に変更した commit。
+UX_INTERACTION_REVIEW_REPO="NickCrew/claude-cortex"
+UX_INTERACTION_REVIEW_PATH="skills/ux-interaction-review/SKILL.md"
+UX_INTERACTION_REVIEW_EXTRA="skills/ux-interaction-review/references/state-and-interaction-patterns.md:references/state-and-interaction-patterns.md"
+UX_INTERACTION_REVIEW_REV="358d6f46872d44515594c4a306f8fe804b749aae"
+UX_REVIEW_REPO="NickCrew/claude-cortex"
+UX_REVIEW_PATH="skills/ux-review/SKILL.md"
+UX_REVIEW_REV="04d19ce18f7847e9ede7ecd57cee85c6ab436ac7"
+
 DEST="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/agents/skills"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -343,6 +355,9 @@ sync_repo_file "nihongo" "$NIHONGO_REPO" "$NIHONGO_PATH" "$NIHONGO_REV" \
   "" "" "" "$NIHONGO_EXTRA"
 sync_repo_file "tsuzuri" "$TSUZURI_REPO" "$TSUZURI_PATH" "$TSUZURI_REV" \
   "" "" "" "$TSUZURI_EXTRA"
+sync_repo_file "ux-interaction-review" "$UX_INTERACTION_REVIEW_REPO" "$UX_INTERACTION_REVIEW_PATH" \
+  "$UX_INTERACTION_REVIEW_REV" "" "" "" "$UX_INTERACTION_REVIEW_EXTRA"
+sync_repo_file "ux-review" "$UX_REVIEW_REPO" "$UX_REVIEW_PATH" "$UX_REVIEW_REV"
 # ローカルパッチ: upstream の SKILL.md は accounts.json のマージに裸の `node -e` を
 # 使い、「Claude Code や opencode を動かすマシンには必ず node がある」という前提で
 # 書かれている。この環境には nodeless-policy により裸の node が PATH に無いため、
@@ -359,6 +374,14 @@ patch_gws_multi_account_node_path() {
     s/Use Node for cross-platform JSON merging — no `jq` dependency\. Node is guaranteed present on any machine running Claude Code or opencode\./Use "\$GWS_MULTI_ACCOUNT_NODE" (a nix-pinned Node.js binary) for cross-platform JSON merging — no `jq` dependency. There is no bare `node` on PATH in this environment by design; see the dotfiles nodeless policy./g;
   ' "$f"
 }
+# ローカルパッチ: ux-interaction-review は自分の references を upstream の repo 相対パス
+# （skills/ux-interaction-review/references/...）で書いている。vendor 先では skill 直下の references/ になる。
+patch_ux_interaction_review_path() {
+  local f="$DEST/ux-interaction-review/SKILL.md"
+  [ -f "$f" ] || return 0
+  perl -pi -e 's#`skills/ux-interaction-review/references/#`references/#g' "$f"
+}
 if [ "$check_mode" -eq 0 ]; then
   patch_gws_multi_account_node_path
+  patch_ux_interaction_review_path
 fi
