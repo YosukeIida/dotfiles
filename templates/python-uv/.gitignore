@@ -1,8 +1,0 @@
-.direnv/
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-.mypy_cache/
-result
-result-*

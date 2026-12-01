@@ -68,10 +68,9 @@ in
     # ラッパーが codex 起動時だけこの dir を PATH 先頭に注入する。
     ".local/share/codex-runtime/bin/node".source = "${pkgs.nodejs}/bin/node";
 
-    # Claude Code プラグイン（openai-codex, impeccable）の hook が `command: "node"` で
-    # 起動されるための node。通常の PATH には載せない。agent-switch の claude シム
-    # （下記 shims/）が claude 起動時だけこの dir を PATH 先頭に注入する。
-    ".local/share/claude-runtime/bin/node".source = "${pkgs.nodejs}/bin/node";
+    # node ガード（下の fallback/node・npm・npx）が、plugin の処理と egatari を通すときにだけ使う node。
+    # どの PATH にも載せない。
+    ".local/share/claude-runtime/node".source = "${pkgs.nodejs}";
 
     # claude 起動シム。zsh 関数（lib/claude.zsh の claude()）は対話 zsh でしか
     # 定義されないため、非対話シェル・bash・cmux が自プロセスの env のまま
@@ -81,14 +80,18 @@ in
     # このディレクトリは zsh/zshenv・zsh/zshrc で Homebrew より前に置かれる。
     ".local/share/agent-switch/shims".source = lnk "tools/agent-switch/shims";
 
-    # Claude Code が system python（Xcode CLT の /usr/bin/python3）を無自覚に使わないための
-    # ガード。claude() ラッパーが node と同様 PATH 先頭に注入する（/usr/bin より必ず先に
-    # 見つかる）。優先順位の制御はPATH位置ではなくガードスクリプト自身の判定に任せる
-    # （IN_NIX_SHELL なら devShell の本物の python に委譲、無ければ pyproject.toml/uv.lock の
-    # 有無で uv run python に委譲するか拒否するかを決める）。
+    # Claude Code の runtime のガード。claude シムが PATH 先頭に注入する（/usr/bin より必ず先に
+    # 見つかる）。python は system python（Xcode CLT の /usr/bin/python3）に落とさず uv の python で
+    # 動かし、node・npm・npx は plugin の処理と egatari だけを通す。devShell の本物があれば委譲する。
     ".local/share/claude-runtime/fallback/python3".source =
       lnk "tools/agent-switch/runtime-guards/python-guard.sh";
     ".local/share/claude-runtime/fallback/python".source =
       lnk "tools/agent-switch/runtime-guards/python-guard.sh";
+    ".local/share/claude-runtime/fallback/node".source =
+      lnk "tools/agent-switch/runtime-guards/node-guard.sh";
+    ".local/share/claude-runtime/fallback/npm".source =
+      lnk "tools/agent-switch/runtime-guards/node-guard.sh";
+    ".local/share/claude-runtime/fallback/npx".source =
+      lnk "tools/agent-switch/runtime-guards/node-guard.sh";
   };
 }

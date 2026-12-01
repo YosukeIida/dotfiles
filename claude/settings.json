@@ -250,7 +250,6 @@
   },
   "enabledPlugins": {
     "claude-paper@claude-paper": true,
-    "codex@openai-codex": true,
     "document-skills@anthropic-agent-skills": false,
     "exa@claude-plugins-official": true,
     "figma@claude-plugins-official": false,
@@ -272,7 +271,8 @@
     "cite-resolve@cite-resolve": true,
     "herdr-agent-view@dotfiles-local": true,
     "slash-substring@dotfiles-local": true,
-    "egatari@egatari": true
+    "egatari@egatari": true,
+    "egatari-studio@egatari": true
   },
   "extraKnownMarketplaces": {
     "YosukeIida": {
@@ -303,12 +303,6 @@
       "source": {
         "source": "github",
         "repo": "affaan-m/everything-claude-code"
-      }
-    },
-    "openai-codex": {
-      "source": {
-        "source": "github",
-        "repo": "openai/codex-plugin-cc"
       }
     },
     "anthropic-agent-skills": {

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Claude Code 専用のsystem python誤用ガード。
-# claude() ラッパーが PATH 先頭（nodeと同じ扱い）に注入するため、/usr/bin/python3 より
-# 必ず先に見つかる。その代わり、このスクリプト自身が「devShellが有効なら本物のpythonに
-# 委譲する」判定を行うことで、PATHの位置だけでは表現できない優先順位を実現する。
+# Claude Code 用の python・python3 のガード。claude シムが PATH 先頭（fallback）に注入する。
+# /usr/bin の system python（Xcode CLT）には落とさず、どこで呼ばれても uv の python で動かす。
 set -uo pipefail
 
 prog="$(basename "$0")" # "python3" または "python"
@@ -22,45 +20,30 @@ if [[ -n "${IN_NIX_SHELL:-}" ]]; then
   done 3< <(type -ap "$prog" 2>/dev/null)
 fi
 
-# 2. python プロジェクト内かどうかを判定する。ただし **委譲はしない** — 使うのは
-#    拒否メッセージの選択だけ。ここで `exec uv run python` すると、uv が PATH の
-#    インタプリタを列挙してこのガードを probe したときに2段目の uv を呼び返し、
-#    それが1段目の uv が保持するロックを待って無音でデッドロックする
-#    （.venv の無い初回 `uv sync` が必ず固まる。2026-08-21 Mac Studio で実測）。
-#    uv は候補が非ゼロ終了すれば素通りして managed python に進むので、
-#    「使えない」と正直に 1 を返すのが正しい振る舞い。
+# 2. uv がインタプリタを探すための probe（`-I -B -c "… get_interpreter_info …"`）には応じない。
+#    応じて uv を呼び返すと、1段目の uv が保持するロックを2段目が待って無音でデッドロックする
+#    （.venv の無い初回 `uv sync` が固まった。2026-08-21 Mac Studio で実測）。
+#    uv は候補が非ゼロ終了すれば素通りして managed python に進む。
+for arg in "$@"; do
+  [[ "$arg" == *get_interpreter_info* ]] && exit 1
+done
+
+# 3. plugin の hook（security-guidance は python を `-c ""` で probe する）は managed python で直接動かす。
+#    `uv run` に渡さないのは、hook の cwd が project の中だと、hook のたびに .venv を作り依存を入れるため。
+if [[ -n "${CLAUDE_PLUGIN_ROOT:-}" ]]; then
+  py="$(uv python find --managed-python --no-project 2>/dev/null)" && exec "$py" "$@"
+fi
+
+# 4. python project の中なら、その .venv の python で動かす。.venv が無ければ uv run が作る。
+#    only-managed は、シムを通らずに起動したセッションでも uv に PATH の python（このガード）を探させないため。
 dir="$PWD"
-in_project=
 while [[ "$dir" != "/" && "$dir" != "$HOME" ]]; do
   if [[ -f "$dir/pyproject.toml" || -f "$dir/uv.lock" ]]; then
-    in_project=1
-    break
+    [[ -x "$dir/.venv/bin/$prog" ]] && exec "$dir/.venv/bin/$prog" "$@"
+    UV_PYTHON_PREFERENCE=only-managed exec uv run --project "$dir" "$prog" "$@"
   fi
   dir="$(dirname "$dir")"
 done
 
-# yomiyasu（marketplace から入れる plugin）と tsuzuri（vendor）の SKILL.md は同梱スクリプトを素の python3 で呼ぶ。
-# SKILL.md を書き換えると自動更新のたびに消えるので、ここで uv に渡す。uv の probe は
-# このパスを引数に持たないため、上の 2. に書いたデッドロックは起きない。
-if [[ "${1:-}" == */yomiyasu/scripts/*.py || "${1:-}" == */tsuzuri/scripts/*.py ]]; then
-  exec uv run --no-project python "$@"
-fi
-
-# security-guidance（plugin）の hook は python を `-c ""` で probe するので、上の $1 の判定には当たらない。
-# `uv run` に渡さないのは、hook の env の CLAUDE_PLUGIN_ROOT を継いだ uv が PATH のこのガードを
-# probe し、ここへ戻って uv を呼び返すため。--managed-python なら uv は PATH を probe しない。
-if [[ "${CLAUDE_PLUGIN_ROOT:-}" == */security-guidance/* ]]; then
-  py="$(uv python find --managed-python --no-project 2>/dev/null)" && exec "$py" "$@"
-fi
-
-# 3. どちらの根拠も無ければ拒否する（/usr/bin の system python への無自覚な
-#    フォールバックを防ぐ）。uv からの probe もここに落ちて 1 を返し、uv は
-#    この候補を諦めて managed python に進む。
-if [[ -n "$in_project" ]]; then
-  echo "このプロジェクトでは素の $prog を使いません（pyproject.toml/uv.lock があります）。" >&2
-  echo "'uv run $prog' を使ってください（依存が入った .venv で実行されます）。" >&2
-else
-  echo "この場所はpythonプロジェクトとして認識されていません（pyproject.toml/uv.lockが見つかりません）。" >&2
-  echo "system pythonは方針上使用しません。'uv run python' か 'uvx' を使ってください。" >&2
-fi
-exit 1
+# 5. project の外では uv の managed python で動かす。
+UV_PYTHON_PREFERENCE=only-managed exec uv run --no-project "$prog" "$@"

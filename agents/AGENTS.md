@@ -54,12 +54,13 @@ When a repository's documentation and its existing code disagree, follow the con
 
 ## Codex への委譲
 
-- hc の端末の中（`HC_TERMINAL_ID` がある）で動くセッションから Codex に作業を頼むときは、codex plugin の `codex:rescue` ではなく skill `peek-hc-agent` で起動する。Herdr app の peek で Codex の作業が見えるようにするためである。hc の端末の外では `codex:rescue` を使う。
+- Codex に作業を頼むときは、skill `peek-hc-agent` で hc の端末として起動する。Herdr app の peek で Codex の作業が見えるようにするためである。
 
 ## ツールの入れ方
 
-- グローバルな CLI は dotfiles の `nix/home/packages.nix`、Homebrew が要るものは `nix/profiles/darwin/homebrew.nix`、プロジェクト固有のものは各 repo の nix devshell に入れる。反映は `darwin-switch`
-- Python は uv 経由で使う（`uv run` / `uvx --with <pkg>`）。system python や `pip install --user` は使わない
+- グローバルな CLI は dotfiles の `nix/home/packages.nix`、Homebrew が要るものは `nix/profiles/darwin/homebrew.nix` に入れる。反映は `darwin-switch`
+- Python の repo は devshell を置かず、`pyproject.toml`・`uv.lock`・`.python-version` と uv で環境を作る。project の中は `uv run`、単体のスクリプトは PEP 723 で依存を書いて `uv run --script`、PyPI の CLI は `uvx` で動かす。system python や `pip install --user` は使わない
+- node・bun や言語の外の道具が要る repo だけ nix devshell に入れる。repo に書けないとき（他人の repo など）は、git に載らない `.envrc` に `use flake ~/workspace/github.com/YosukeIida/dotfiles#node` と書く
 
 ## 記録の置き場
 

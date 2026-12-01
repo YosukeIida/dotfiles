@@ -1,5 +1,5 @@
 {
-  description = "Dev shell (uv + Node.js)";
+  description = "Dev shell (Node.js)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
@@ -19,18 +19,11 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          python = if pkgs ? python313 then pkgs.python313 else pkgs.python3;
-          uv = if pkgs ? uv then pkgs.uv else pkgs.python3Packages.uv;
           nodejs = if pkgs ? nodejs_22 then pkgs.nodejs_22 else pkgs.nodejs;
         in
         {
           default = pkgs.mkShell {
-            env = {
-              UV_PYTHON_DOWNLOADS = "never";
-            };
             packages = [
-              python
-              uv
               nodejs
             ];
           };

@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 # Claude Code 起動シム（PATH 経由で本体より先に見つかる実行可能ファイル）。
 #
-# 役割は lib/claude.zsh の claude() 関数と同じ ―― プラグイン hook 用の node
-# （~/.local/share/claude-runtime/bin）と system-python 誤用ガード
-# （.../fallback）を、Claude Code のプロセスにだけ PATH 注入する。
-# node をグローバル PATH に置かない方針は変えない。
+# 役割は lib/claude.zsh の claude() 関数と同じ ―― runtime のガード（node・npm・npx・
+# python・python3。~/.local/share/claude-runtime/fallback）を、Claude Code のプロセスにだけ
+# PATH 注入する。node 自体はどの PATH にも置かず、ガードが plugin の処理と egatari だけを通す。
 #
 # zsh 関数版は**対話 zsh でしか定義されない**ため、
 #   - 非対話シェル（zsh -c / bash / sh）からの起動
 #   - cmux などが自プロセスの env のまま spawn した claude
 #   - 関数が定義される前に起動していた古いシェル
-# では注入が効かず、openai-codex / impeccable プラグインの hook が
-#   SessionEnd hook [node "${CLAUDE_PLUGIN_ROOT}/scripts/..."] failed:
-#   /bin/sh: node: command not found
-# で落ちていた（2026-07-28 に実測で再現。hook は claude プロセスの env を
-# そのまま継承するので、claude の PATH に node が無いことが唯一の原因）。
+# では注入が効かず、plugin の hook が `/bin/sh: node: command not found` で落ちていた
+# （2026-07-28 に実測。hook は claude プロセスの env をそのまま継承する）。
 # シムは実行可能ファイルなのでシェルの種類に依存せず、PATH を継承した
 # 子プロセスにも効く。
 # -f: PATH 要素に含まれるワイルドカードを glob 展開させない
@@ -28,7 +24,6 @@ _self_dir="$(dirname -- "$_self")"
 # 論理パスと物理パスの両方を除外対象にする。
 _self_dir_phys="$(cd -- "$_self_dir" 2>/dev/null && pwd -P || printf '%s' "$_self_dir")"
 
-_rt_bin="$HOME/.local/share/claude-runtime/bin"
 _rt_fallback="$HOME/.local/share/claude-runtime/fallback"
 
 # 0. 起動した場所の direnv（.envrc の devshell）を読み込む。agent のコマンドは
@@ -73,7 +68,7 @@ while :; do
 done
 
 # 2. runtime を PATH 先頭へ冪等に注入する（zsh 関数版と二重に走っても重複しない）
-for _dir in "$_rt_bin" "$_rt_fallback"; do
+for _dir in "$_rt_fallback"; do
   [[ -d "$_dir" ]] || continue
   case ":$_newpath:" in
     *":$_dir:"*) ;;
@@ -82,6 +77,11 @@ for _dir in "$_rt_bin" "$_rt_fallback"; do
 done
 
 export PATH="$_newpath"
+
+# uv に PATH の python（= 上のガード）を探させない。探すと、ガードが probe を断ったときに
+# uv が「探索の失敗」として止まり、managed python の取得に進まない（2026-12-01 に実測）。
+# devshell の中では nix の python を使わせるので設定しない。
+[[ -n "${IN_NIX_SHELL:-}" ]] || export UV_PYTHON_PREFERENCE=only-managed
 
 # 3. 本体を解決する。万一シムに戻るようなら無限ループさせずに失敗させる。
 _real="$(command -v claude || true)"

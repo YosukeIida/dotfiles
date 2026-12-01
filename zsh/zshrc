@@ -124,6 +124,16 @@ fi
 # omp・cleanspace・zedd・cctag-spoke・sleepctl（bashrc と共有。実体は shell/common.sh）
 [[ -r "$HOME/.config/shell/common.sh" ]] && source "$HOME/.config/shell/common.sh"
 
+# 端末では素の python・pip を使わない（Claude Code は runtime のガードが uv の python で動かす）。
+# shell/common.sh に置かないのは、bashrc 経由で Claude Code の Bash ツールにも効いてしまうため。
+# Codex は zshrc の関数を shell snapshot に取り込むので、Codex の中（CODEX_SESSION_ID がある）では定義しない。
+if [[ -z "${CODEX_SESSION_ID:-}" ]]; then
+  python python3 pip pip3() {
+    echo "端末では素の $0 を使いません。'uv run' か 'uvx' を使ってください。" >&2
+    return 1
+  }
+fi
+
 
 # PATH 先頭の再確保（定義は zsh/zshenv、非対話ログイン用の呼び出しは zsh/zprofile）。
 # Homebrew の初期化より後に実行する必要がある。

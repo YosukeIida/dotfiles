@@ -29,8 +29,6 @@
       pkgs = nixpkgs.legacyPackages.${system};
       pkgsUnstable = nixpkgs-unstable.legacyPackages.${system};
 
-      python = if pkgs ? python313 then pkgs.python313 else pkgs.python3;
-      uv = if pkgs ? uv then pkgs.uv else pkgs.python3Packages.uv;
       nodejs = if pkgs ? nodejs_22 then pkgs.nodejs_22 else pkgs.nodejs;
     in
     {
@@ -72,13 +70,6 @@
       };
 
       devShells.${system} = {
-        python = pkgs.mkShell {
-          packages = [
-            python
-            uv
-          ];
-        };
-
         node = pkgs.mkShell {
           packages = [
             nodejs
@@ -87,11 +78,6 @@
       };
 
       templates = {
-        python-uv = {
-          path = ./templates/python-uv;
-          description = "Python devShell (uv) + direnv";
-        };
-
         node = {
           path = ./templates/node;
           description = "Node.js devShell + direnv";

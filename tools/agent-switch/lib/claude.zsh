@@ -174,20 +174,19 @@ cc_status() {
   echo "org     : ${org_name:-(unknown)}"
 }
 
-# claude() ラッパー: codex() と同じ設計。Claude Code 起動時だけ、
-# プラグインhook用のnode と、pythonのsystem-python誤用ガードをPATHに注入する。
-# 両方ともPATH先頭に追加する（/usr/binより必ず先に見つかる）。pythonガード自身が
-# IN_NIX_SHELL の有無・pyproject.toml/uv.lock の有無を見て、devShellの本物のpythonに
-# 委譲するか、uv run pythonに委譲するか、拒否するかを判定する
-# （PATH位置だけでは devShell > guard > /usr/bin という優先順位を表現できないため）。
+# claude() ラッパー: shims/claude と同じく、runtime のガード（node・npm・npx・python・python3）を
+# Claude Code 起動時だけ PATH 先頭に注入する。ガード自身が、devshell の本物に委譲するか、
+# plugin の処理だけ通すか、拒否するかを判定する。
 #
 # claude-memory の registrar は 2026-08-30 に撤去した（auto-memory を無効化し、
 # 経験知は dotfiles-private/experience/ に一本化したため）。
 claude() {
-  local _rt_bin="$HOME/.local/share/claude-runtime/bin"
   local _rt_fallback="$HOME/.local/share/claude-runtime/fallback"
   local _path="$PATH"
-  [[ -d "$_rt_bin" ]] && _path="$_rt_bin:$_path"
   [[ -d "$_rt_fallback" ]] && _path="$_rt_fallback:$_path"
-  PATH="$_path" command claude "$@"
+  if [[ -n "${IN_NIX_SHELL:-}" ]]; then
+    PATH="$_path" command claude "$@"
+  else
+    PATH="$_path" UV_PYTHON_PREFERENCE=only-managed command claude "$@"
+  fi
 }
