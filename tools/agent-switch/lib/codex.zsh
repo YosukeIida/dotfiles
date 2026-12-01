@@ -249,9 +249,9 @@ codex() {
   # Gatekeeper の quarantine は casks-personal の codex cask が preflight で外す
   # （nix/profiles/darwin/homebrew.nix 参照）。起動側では扱わない。
 
-  # codex プラグイン（sites 等）の MCP サーバ用 node を codex 起動時だけ PATH に注入する。
-  # node は devshell のみの方針のため、通常の PATH には置かず nix が
-  # ~/.local/share/codex-runtime/bin に配置したものを使う（nix/home/files.nix 参照）。
+  # node のガード（plugin の処理だけを通す node・npm・npx）を codex 起動時だけ PATH に注入する。
+  # 素の node を PATH に置かないのは、agent が宣言の無い場所で node・npm を使えないようにするため
+  # （nix/home/files.nix 参照）。
   local _codex_rt="$HOME/.local/share/codex-runtime/bin"
   if [[ -d "$_codex_rt" ]]; then
     PATH="$_codex_rt:$PATH" command codex "$@"

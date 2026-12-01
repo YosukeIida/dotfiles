@@ -6,7 +6,7 @@
 #   - 非対話シェル（zsh -c / bash / sh）からの起動
 #   - 他のアプリが自プロセスの env のまま spawn した codex
 #   - 関数が定義される前に起動していた古いシェル
-# では関数側の処理（MCP サーバ用 node の PATH 注入）が効かない。
+# では関数側の処理（node のガードの PATH 注入）が効かない。
 # シムは実行可能ファイルなのでシェルの種類に依存せず、PATH を継承した子プロセスにも効く。
 #
 # 関数側に残る login/logout ガードは「認証ファイルを壊させない」ための運用ポリシーで、
@@ -62,8 +62,8 @@ while :; do
   [[ -n "$_more" ]] || break
 done
 
-# 2. codex プラグイン（sites 等）の MCP サーバ用 node を PATH 先頭へ冪等に注入する
-#    （node をグローバル PATH に置かない方針は変えない。nix/home/files.nix 参照）。
+# 2. node のガード（plugin の処理だけを通す node・npm・npx）を PATH 先頭へ冪等に注入する
+#    （素の node は PATH に置かない。nix/home/files.nix 参照）。
 if [[ -d "$_rt_bin" ]]; then
   case ":$_newpath:" in
     *":$_rt_bin:"*) ;;

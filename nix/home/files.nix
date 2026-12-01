@@ -63,14 +63,15 @@ in
     ".bashrc".source = lnk "bash/bashrc";
     ".config/shell/common.sh".source = lnk "shell/common.sh";
 
-    # codex プラグイン（sites 等）の MCP サーバが `command: "node"` で起動されるための node。
-    # 通常の PATH には載せない（node は devshell のみの方針）。agent-switch の codex()
-    # ラッパーが codex 起動時だけこの dir を PATH 先頭に注入する。
-    ".local/share/codex-runtime/bin/node".source = "${pkgs.nodejs}/bin/node";
+    # Codex の runtime のガード。codex シム（と lib/codex.zsh の codex()）がこの dir を PATH 先頭に注入する。
+    # node・npm・npx は plugin の処理（hook・MCP・skill）と、plugin の skill が呼ぶ npx だけを通す。
+    ".local/share/codex-runtime/bin/node".source = lnk "tools/agent-switch/runtime-guards/node-guard.sh";
+    ".local/share/codex-runtime/bin/npm".source = lnk "tools/agent-switch/runtime-guards/node-guard.sh";
+    ".local/share/codex-runtime/bin/npx".source = lnk "tools/agent-switch/runtime-guards/node-guard.sh";
 
-    # node ガード（下の fallback/node・npm・npx）が、plugin の処理と egatari を通すときにだけ使う node。
+    # node のガード（Claude Code の fallback と Codex の codex-runtime）が、通すときにだけ使う node。
     # どの PATH にも載せない。
-    ".local/share/claude-runtime/node".source = "${pkgs.nodejs}";
+    ".local/share/agent-runtime/node".source = "${pkgs.nodejs}";
 
     # claude 起動シム。zsh 関数（lib/claude.zsh の claude()）は対話 zsh でしか
     # 定義されないため、非対話シェル・bash・cmux が自プロセスの env のまま

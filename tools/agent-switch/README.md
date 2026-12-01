@@ -203,17 +203,29 @@ account_id は `auth.json` の `.tokens.account_id`（平文 JSON）で識別す
 
 `adopt` は取り込み先 dir が無ければ migrate 同様に作成する。dir が既にある場合、auth.json が無ければそのまま取り込み、有れば account_id が取り込み元と一致するときのみ上書きする（異なる・判定不能なら既存認証の破壊を避けて拒否）。
 
-### codex プラグイン用 node の PATH 注入
+### runtime のガードの PATH 注入
 
-`codex()` ラッパー（login ガードと同じ関数）は、`~/.local/share/codex-runtime/bin`（nix が node を配置。`nix/home/files.nix` 参照）が存在すれば codex 起動時だけそのディレクトリを PATH 先頭に注入する。node をグローバル PATH には置かない方針のまま、node に依存する Codex プラグイン（`sites@openai-bundled` 等）の MCP サーバを `command: "node"` で起動できるようにするための仕組み。既知の制限として、この zsh 関数を経由しない起動（GUI の Codex App、他ツールが直接 spawn する `codex app-server` 等）には効かない。
+基本の環境には node・python を置かない。agent の中では、`runtime-guards/` のガードが
+`node`・`npm`・`npx`・`python`・`python3` の名前で PATH の先頭に入り、plugin の処理だけを通す。
 
-### Claude プラグイン hook 用 node の PATH 注入（シム方式）
+| agent | 注入する dir | 中身 |
+|---|---|---|
+| Claude Code | `~/.local/share/claude-runtime/fallback` | `node`・`npm`・`npx` → `node-guard.sh`、`python`・`python3` → `python-guard.sh` |
+| Codex | `~/.local/share/codex-runtime/bin` | `node`・`npm`・`npx` → `node-guard.sh` |
 
-Claude 側も同じ目的（`~/.local/share/claude-runtime/bin` の node と `.../fallback` の
-python ガードを claude のプロセスにだけ注入する）だが、**zsh 関数ではなく実行可能な
-シム**が担う。実体は `shims/claude`、配備先は `~/.local/share/agent-switch/shims/claude`
-（`nix/home/files.nix` の symlink）。`zsh/zshenv` と `zsh/zshrc` がこのディレクトリを
-Homebrew より前に置くので、`claude` は必ずシム経由で起動する。
+- `node-guard.sh` は、devshell の本物の node があればそれに渡す。無ければ、plugin の hook
+  （`CLAUDE_PLUGIN_ROOT` がある）、plugin の中を cwd・引数にする処理（skill・Codex の MCP）、
+  plugin の skill が呼ぶ `npx egatari@…`・`npx playwright-core`・`npx impeccable` だけを、
+  `~/.local/share/agent-runtime/node`（nix の nodejs。どの PATH にも載せない）で通し、それ以外は断る
+- `python-guard.sh` は、どこで呼ばれても uv の python で動かす
+
+注入は実行可能なシム（`shims/claude`・`shims/codex`、配備先は `~/.local/share/agent-switch/shims`）
+が担う。`zsh/zshenv` と `zsh/zshrc` がこのディレクトリを Homebrew より前に置くので、
+`claude`・`codex` は必ずシム経由で起動する。`lib/claude.zsh`・`lib/codex.zsh` の zsh 関数も
+同じ注入を行う（二重に走っても重複しない）。既知の制限として、シムを経由しない起動
+（GUI の Codex App など）には効かない。
+
+### シム方式にした理由（Claude Code の plugin の hook）
 
 **なぜ zsh 関数では不十分だったか（2026-07-28 実測）**
 
