@@ -6,8 +6,7 @@
 # 扱う2系統:
 #   1. gist 由来（cognitive-rhythm-writing / japanese-tech-writing）
 #      → clone して SKILL.md をコピーする。REV_* で pin。
-#   2. repo 内の SKILL.md 由来（writing-quotation, grilling,
-#      domain-modeling, grill-with-docs, gws-multi-account, latex-devkit）
+#   2. repo 内の SKILL.md 由来（下の sync_repo_file で取るもの）
 #      → gh api で1ファイルだけ取得し、ローカルのパッチと vendor-* metadata を注入する。
 #        gh skill install は使えない: 発見に `<name>/SKILL.md` のディレクトリ構造を要求し、
 #        リポジトリ直下の裸の SKILL.md を認識しない（`gh skill preview` が
@@ -24,7 +23,7 @@
 #        gws-multi-account（indentcorp/gws-multi-account）も同じ理由:
 #        本体は Bun/npm でビルドする Claude Code plugin（PreToolUse hook が
 #        `node hooks/hook.js` を実行）だが、`/plugin install` は上記と同じ理由に加えて
-#        node をグローバル PATH に常駐させる必要が生じ nodeless-policy と衝突するため
+#        node をグローバル PATH に常駐させる必要が生じ no-language-runtime-in-base-env と衝突するため
 #        使わない。hook.js は依存を全部バンドルした単一ファイルなので、skill 本体
 #        （SKILL.md + references/auth-login.md）と一緒に hooks/hook.js だけを
 #        extra_files で vendor し、PreToolUse からは GWS_MULTI_ACCOUNT_NODE
@@ -360,7 +359,7 @@ sync_repo_file "ux-interaction-review" "$UX_INTERACTION_REVIEW_REPO" "$UX_INTERA
 sync_repo_file "ux-review" "$UX_REVIEW_REPO" "$UX_REVIEW_PATH" "$UX_REVIEW_REV"
 # ローカルパッチ: upstream の SKILL.md は accounts.json のマージに裸の `node -e` を
 # 使い、「Claude Code や opencode を動かすマシンには必ず node がある」という前提で
-# 書かれている。この環境には nodeless-policy により裸の node が PATH に無いため、
+# 書かれている。この環境には no-language-runtime-in-base-env により裸の node が PATH に無いため、
 # nix pin 済みの node を指す $GWS_MULTI_ACCOUNT_NODE（nix/home/packages.nix）
 # 経由に差し替える。sync_repo_file の汎用パッチ機構（frontmatter 差し替え前提）では
 # 表現しづらい複数行置換なので、専用関数として最後に適用する。
@@ -371,7 +370,7 @@ patch_gws_multi_account_node_path() {
   [ -f "$f" ] || return 0
   perl -0777 -pi -e '
     s/\\\n(\s*)node -e "/\\\n$1"\$GWS_MULTI_ACCOUNT_NODE" -e "/g;
-    s/Use Node for cross-platform JSON merging — no `jq` dependency\. Node is guaranteed present on any machine running Claude Code or opencode\./Use "\$GWS_MULTI_ACCOUNT_NODE" (a nix-pinned Node.js binary) for cross-platform JSON merging — no `jq` dependency. There is no bare `node` on PATH in this environment by design; see the dotfiles nodeless policy./g;
+    s/Use Node for cross-platform JSON merging — no `jq` dependency\. Node is guaranteed present on any machine running Claude Code or opencode\./Use "\$GWS_MULTI_ACCOUNT_NODE" (a nix-pinned Node.js binary) for cross-platform JSON merging — no `jq` dependency. There is no bare `node` on PATH in this environment by design; see the dotfiles no-language-runtime-in-base-env policy./g;
   ' "$f"
 }
 # ローカルパッチ: ux-interaction-review は自分の references を upstream の repo 相対パス
@@ -381,7 +380,52 @@ patch_ux_interaction_review_path() {
   [ -f "$f" ] || return 0
   perl -pi -e 's#`skills/ux-interaction-review/references/#`references/#g' "$f"
 }
+# 固定文字列の全置換。上の 2 つと違い、対象が無ければ止める（upstream が変わってパッチが外れたのを黙って通さない）。
+patch_replace() {
+  local skill="$1" relfile="$2" old="$3" new="$4"
+  local f="$DEST/$skill/$relfile"
+  if ! OLD="$old" perl -0777 -ne 'exit(index($_, $ENV{OLD}) < 0)' "$f"; then
+    echo "sync: [$skill] patch target not found in $relfile: $old" >&2
+    exit 1
+  fi
+  OLD="$old" NEW="$new" perl -0777 -pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/g' "$f"
+}
+# 行頭が prefix の行を消す。ちょうど 1 行でなければ止める。
+patch_delete_line() {
+  local skill="$1" relfile="$2" prefix="$3"
+  local f="$DEST/$skill/$relfile" n
+  n=$(PRE="$prefix" perl -ne '$n++ if index($_, $ENV{PRE}) == 0; END { print $n + 0 }' "$f")
+  if [ "$n" != 1 ]; then
+    echo "sync: [$skill] $relfile has $n lines starting with: $prefix (expected 1)" >&2
+    exit 1
+  fi
+  PRE="$prefix" perl -ni -e 'print unless index($_, $ENV{PRE}) == 0' "$f"
+}
+patch_text_fixes() {
+  # 例外は 4 つ、拍の点検は手順4 なのに、本文の参照が古い番号のまま。
+  patch_replace cognitive-rhythm-writing SKILL.md "例外1〜3のどれかの形に収まらない限り" "例外1〜4のどれかの形に収まらない限り"
+  patch_replace cognitive-rhythm-writing SKILL.md "文書側は、例外3形に該当しない限り" "文書側は、例外1〜4の形に該当しない限り"
+  patch_replace cognitive-rhythm-writing SKILL.md "文の拍がない。点検手順3を適用する。" "文の拍がない。点検手順4を適用する。"
+  # 良い例の「本章では〜を扱う」は、同じ節が使わない表現に挙げた形である。
+  patch_replace japanese-tech-writing SKILL.md "悪い例：「本章では、〇〇の理論を正面から扱う」「この前提を" "悪い例：「この前提を"
+  patch_replace japanese-tech-writing SKILL.md "良い例：「本章では、〇〇の理論を扱う」「ここで" "良い例：「ここで"
+  # design-journey-review は vendor していない。
+  patch_replace ux-review SKILL.md ' (use `design-journey-review`)' ""
+  patch_replace ux-interaction-review SKILL.md ' Use `design-journey-review` for those.' ""
+  # 文の数の上限は、読み手に必要な前提や確認まで削らせる。
+  patch_replace nihongo SKILL.md "成果物の外に添える補足は1〜2文まで。" \
+    "成果物の外に添える補足は、前提や確認したい点など、読み手が成果物を使うのに必要なことだけにする。"
+  # 表現の学習はその場で profile.md に書かせない。会話の記録から style-digest が拾う（experience の capture-via-transcript）。
+  patch_delete_line nihongo SKILL.md "- **透明な1行学習（黙って書かない）**："
+  patch_replace nihongo SKILL.md "自分の文を貼って「私の書き方を覚えて」と頼まれた時にも使う。" ""
+  patch_replace nihongo SKILL.md "- 書き方メモの作成・プリセット・透明な1行学習 →" "- 書き方メモの作成・プリセット →"
+  # 呼び出し元として名指す survey・ja-explainer は、この環境に無い。
+  patch_replace writing-quotation SKILL.md " Other sourced-writing skills (survey, ja-explainer, ...) reference this skill." ""
+  patch_replace writing-quotation SKILL.md ' Other skills that produce sourced deliverables (`survey`, `ja-explainer`, and similar) reference this one.' ""
+  patch_replace writing-quotation SKILL.md $'\n\n- `survey`: Assertion-Evidence ordering — state the claim in prose first, then back it up with a quotation. The `label` slot holds the publication or source name.\n- `ja-explainer` (detailed paper explainers): References to the paper under review omit the author and use position only (`[p.X, Section Y.Z]`). References to other works use `[author-short (YYYY/MM)]`.' ""
+}
 if [ "$check_mode" -eq 0 ]; then
   patch_gws_multi_account_node_path
   patch_ux_interaction_review_path
+  patch_text_fixes
 fi

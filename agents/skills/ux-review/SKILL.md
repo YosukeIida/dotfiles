@@ -35,7 +35,7 @@ User experience review that coordinates usability and accessibility perspectives
 - PR reviews that touch UI/UX code
 - Design system component reviews
 - Onboarding flow or checkout flow optimization
-- Avoid using for purely visual/aesthetic reviews (use `design-journey-review`) or for interaction mechanics such as state coverage, feedback timing, and keyboard behavior (use `ux-interaction-review`)
+- Avoid using for purely visual/aesthetic reviews or for interaction mechanics such as state coverage, feedback timing, and keyboard behavior (use `ux-interaction-review`)
 
 ## Workflow
 

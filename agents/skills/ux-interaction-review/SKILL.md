@@ -43,7 +43,7 @@ This skill covers the "how does it work?" axis: state coverage, feedback pattern
 - PR reviews that touch interactive code
 - Design system component reviews
 
-Do NOT use for purely visual/aesthetic concerns (typography, color palettes, spacing rhythm) or for mapping the user's emotional journey across sessions. Use `design-journey-review` for those. For a Nielsen heuristic scan or WCAG accessibility checks, use `ux-review`.
+Do NOT use for purely visual/aesthetic concerns (typography, color palettes, spacing rhythm) or for mapping the user's emotional journey across sessions. For a Nielsen heuristic scan or WCAG accessibility checks, use `ux-review`.
 
 ## Quick Reference
 

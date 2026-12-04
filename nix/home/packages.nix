@@ -79,8 +79,8 @@ in
     LANG = "en_US.UTF-8";
     # gws-multi-account skill（agents/skills/gws-multi-account/、vendor元は
     # indentcorp/gws-multi-account）の PreToolUse hook（hooks/hook.js）と、
-    # SKILL.md 内の accounts.json 更新スニペットが使う。nodeless-policy
-    # （裸の node を PATH に常駐させない）のため、nix pin 済みの node を
+    # SKILL.md 内の accounts.json 更新スニペットが使う。no-language-runtime-in-base-env
+    # （基本の環境の PATH に node を置かない）のため、nix pin 済みの node を
     # この専用変数経由でだけ触れるようにしている。
     GWS_MULTI_ACCOUNT_NODE = "${pkgs.nodejs}/bin/node";
     # agent-browser は headed（通常ウィンドウ・ハードウェア GPU）で起動する。
