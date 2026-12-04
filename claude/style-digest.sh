@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # セッションの transcript（jsonl）の未処理の範囲から、user が表現を直した箇所を拾い、
-# style-guide の references/phrasing.md に 1 行ずつ追記する。commit はしない。
+# style-guide の references/ に 1 行ずつ追記する。置き場は規則ごとに子の claude が選ぶ
+# （phrasing.md: ジャンルをまたぐ規則、email.md・slides.md・grant.md: そのジャンルに限る規則）。commit はしない。
 # 未 commit の行が、user がまだ確かめていない分になる。
 # 処理した行は $STATE/cursor.tsv、トークンと時間は $STATE/log.tsv に残す。
 #
@@ -9,7 +10,8 @@
 set -euo pipefail
 
 G="${STYLE_GUIDE_DIR:-$HOME/.claude/skills/style-guide}"
-OUT="$G/references/phrasing.md"
+REFS="$G/references"
+TARGETS="phrasing email slides grant"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/style-digest"
 MODEL="${STYLE_DIGEST_MODEL:-sonnet}"
 # 直前の返答と user の発言を、それぞれ何文字まで渡すか。返答は末尾を残す（直されるのは最後の文面が多い）
@@ -18,7 +20,7 @@ TRUNC="${STYLE_DIGEST_TRUNC:-3000}"
 jsonl="${1:?transcript の jsonl を渡す}"
 dry=0; [ "${2:-}" = "--dry-run" ] && dry=1
 [ -f "$jsonl" ] || { echo "見つからない: $jsonl" >&2; exit 1; }
-[ -f "$OUT" ] || { echo "見つからない: $OUT" >&2; exit 1; }
+for t in $TARGETS; do [ -f "$REFS/$t.md" ] || { echo "見つからない: $REFS/$t.md" >&2; exit 1; }; done
 sid=$(basename "$jsonl" .jsonl)
 mkdir -p "$STATE"
 touch "$STATE/cursor.tsv" "$STATE/log.tsv"
@@ -62,13 +64,20 @@ user が agent の文章の表現・言い回し・用語・文体・構成を�
 - 下の既存の規則と同じもの
 - agent が提案し、user が受け入れただけのもの
 
-出力は 1 件 1 行で、次の形だけにする。前置きや説明は書かない。拾うものが無ければ「なし」とだけ出力する。
-- 【場面】どう書くかを肯定の形で書く（直される前の言い方は括弧で添える）。理由を 1 文。〔transcript:SID8#L<根拠にした @@ の行番号>〕
+出力は 1 件 1 行で、次の形だけにする。前置きや説明は書かない。拾うものが無ければ「なし」とだけ出力する。句読点は「，」「．」で書く。
+[置き場] - 【場面】どう書くかを肯定の形で書く（直される前の言い方は括弧で添える）．理由を 1 文．〔transcript:SID8#L<根拠にした @@ の行番号>〕
 
-既存の規則:
+置き場は次のどれか 1 つを、角括弧ごと行頭に書く。
+- [phrasing]: ジャンルをまたいで効く書き方（用語の統一、確認範囲の書き方、語の選び方の考え方など）
+- [email]: メールに限る書き方（どの repo のメールにも効くもの）
+- [slides]: スライド・ゼミ資料に限る書き方
+- [grant]: 研究費・起業支援などの申請書に限る書き方
+
+既存の規則（置き場ごと）:
 EOF
 )
-prompt="${prompt//SID8/${sid:0:8}}"$'\n'"$(cat "$OUT")"
+prompt="${prompt//SID8/${sid:0:8}}"
+for t in $TARGETS; do prompt+=$'\n\n'"## [$t]"$'\n'"$(cat "$REFS/$t.md")"; done
 
 t0=$(date +%s)
 # 子の claude は道具を持たず、transcript を残さず、user の設定と hook を読まない
@@ -78,9 +87,14 @@ out=$(cd "$STATE" && echo "$excerpt" | claude -p "$prompt" \
 secs=$(( $(date +%s) - t0 ))
 [ "$(echo "$out" | jq -r '.is_error')" = "false" ] || { echo "$out" >&2; exit 1; }
 
-added=$(echo "$out" | jq -r '.result' | grep -E '^- 【.+〕$' | grep -F '〔transcript:' || true)
-[ -n "$added" ] && printf '%s\n' "$added" >> "$OUT"
-n=$(printf '%s' "$added" | grep -c . || true)
+result=$(echo "$out" | jq -r '.result')
+n=0
+for t in $TARGETS; do
+  added=$(printf '%s\n' "$result" | grep -E "^\[$t\] - 【.+〕$" | grep -F '〔transcript:' | sed "s/^\[$t\] //" || true)
+  [ -n "$added" ] || continue
+  printf '%s\n' "$added" >> "$REFS/$t.md"
+  n=$((n + $(printf '%s\n' "$added" | grep -c .)))
+done
 printf '%s\t%s\tL%s-L%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%Y-%m-%dT%H:%M)" "$sid" "$((start + 1))" "$total" \
   "${#excerpt}" \
   "$(echo "$out" | jq -r '[.usage.input_tokens, .usage.cache_creation_input_tokens, .usage.cache_read_input_tokens]|map(.//0)|add')" \
