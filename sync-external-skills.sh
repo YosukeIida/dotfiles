@@ -424,8 +424,35 @@ patch_text_fixes() {
   patch_replace writing-quotation SKILL.md ' Other skills that produce sourced deliverables (`survey`, `ja-explainer`, and similar) reference this one.' ""
   patch_replace writing-quotation SKILL.md $'\n\n- `survey`: Assertion-Evidence ordering — state the claim in prose first, then back it up with a quotation. The `label` slot holds the publication or source name.\n- `ja-explainer` (detailed paper explainers): References to the paper under review omit the author and use position only (`[p.X, Section Y.Z]`). References to other works use `[author-short (YYYY/MM)]`.' ""
 }
+# md の句読点を「，」「．」にそろえる（user の表記）。上のパッチのアンカーは upstream の「、」「。」なので最後に当てる。
+# プログラムの言語を付けたコードの塊と `…`、同じ行で両方の記号を対比して挙げる括弧（「、。」と「，．」など）は変えない。
+# 言語の無い塊や markdown・latex の塊は例文なので変える。dotfiles-private の sync-lab-skills.sh にも同じ関数がある。
+ja_punct() {
+  perl -CSD -Mutf8 -0777 -pi -e '
+    my @k;
+    my $keep = sub { push @k, $_[0]; "\x{E000}" . $#k . "\x{E001}" };
+    my $code = qr/^`*(?:bash|sh|zsh|console|shell|js|javascript|ts|typescript|python|py|perl|ruby|go|rust|json|jsonc|yaml|yml|toml|nix|sql|regex|diff|applescript|swift)\b/i;
+    s/(^[ \t]*```([^\n]*)\n.*?^[ \t]*```)/ my ($b, $t) = ($1, $2); $t =~ $code ? $keep->($b) : $b /gmse;
+    s/(`[^`\n]+`)/$keep->($1)/ge;
+    s{^.*$}{
+      my $l = $&;
+      $l =~ s/([「『（][、。，．]+[」』）])/$keep->($1)/ge
+        if $l =~ /[「『（][、。]+[」』）]/ && $l =~ /[「『（][，．]+[」』）]/;
+      $l
+    }gme;
+    tr/、。/，．/;
+    s/\x{E000}(\d+)\x{E001}/$k[$1]/g;
+  ' "$@"
+}
+punct_japanese_skills() {
+  local d f
+  for d in cognitive-rhythm-writing japanese-tech-writing latex-devkit nihongo tsuzuri; do
+    while IFS= read -r -d '' f; do ja_punct "$f"; done < <(find "$DEST/$d" -name '*.md' -not -path '*/scripts/*' -print0)
+  done
+}
 if [ "$check_mode" -eq 0 ]; then
   patch_gws_multi_account_node_path
   patch_ux_interaction_review_path
   patch_text_fixes
+  punct_japanese_skills
 fi
