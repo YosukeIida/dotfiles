@@ -28,4 +28,5 @@ in
   "cctag-slack_tmllab_workspace.age".publicKeys = all;
   "cctag-slack_nutmeg_workspace.age".publicKeys = all;
   "gh-lab-skills-pat.age".publicKeys = all; # fine-grained PAT, read-only Contents on TMLlaboratory/lab-claude-skills
+  "agent-usage-ingest.age".publicKeys = all; # Access service token for agent-usage ingest (usage.iodine2.net/v1), expires 2027-12-04
 }
