@@ -48,7 +48,6 @@
       # 運用に一本化した。skill 側の PreToolUse hook が CONFIG_DIR 未指定の
       # 裸の `gws` 呼び出しを弾く。
       "googleworkspace-cli"
-      "hunk"
       "rtk"
     ];
 
