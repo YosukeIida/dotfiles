@@ -1,7 +1,12 @@
 {
   "skillListingBudgetFraction": 0.02,
   "env": {
-    "CLAUDE_CODE_SHELL": "bash"
+    "CLAUDE_CODE_SHELL": "bash",
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "none",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/json",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://usage.iodine2.net"
   },
   "attribution": {
     "commit": "",
@@ -356,6 +361,7 @@
       }
     }
   },
+  "otelHeadersHelper": "/run/current-system/sw/bin/agent-usage-headers",
   "outputStyle": "Concise",
   "language": "Japanese",
   "modelSettings": {

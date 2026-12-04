@@ -115,6 +115,26 @@ if [[ "${AGSW_CLAUDE_MODE:-sub}" == api ]]; then
   set -- --settings "$_api_settings" "$@"
 fi
 
+# agent-usage の利用量に，起動したrepoの名前と起動ごとのIDを resource の属性として付ける。
+# worktree でも本体の repo の名前になるよう，作業ツリーの top ではなく git の共通ディレクトリから名前を取る。
+# 親の agent から継いだ agent_usage.* は落とす（入れ子で起動したときに古い起動IDを残さない）。
+_au_attrs=""
+_au_rest="${OTEL_RESOURCE_ATTRIBUTES-}"
+while [[ -n "$_au_rest" ]]; do
+  _au_item="${_au_rest%%,*}"
+  [[ "$_au_rest" == *,* ]] && _au_rest="${_au_rest#*,}" || _au_rest=""
+  [[ -z "$_au_item" || "$_au_item" == agent_usage.* ]] || _au_attrs="${_au_attrs:+$_au_attrs,}$_au_item"
+done
+_au_attrs="${_au_attrs:+$_au_attrs,}agent_usage.launch_id=$(uuidgen | tr '[:upper:]' '[:lower:]')"
+if _au_common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+  _au_common="${_au_common%/}"
+  _au_common="${_au_common%/.git}"
+  _au_project="${_au_common##*/}"
+  _au_project="${_au_project%.git}"
+  [[ "$_au_project" =~ ^[A-Za-z0-9._-]+$ ]] && _au_attrs="$_au_attrs,agent_usage.project=$_au_project"
+fi
+export OTEL_RESOURCE_ATTRIBUTES="$_au_attrs"
+
 # argv[0] は "claude" のまま渡す（zsh 関数版の `command claude` と同じ見え方を保つ。
 # agent の検出や ps を見るスクリプトの挙動を変えないため）。
 exec -a claude "$_real" "$@"

@@ -14,3 +14,11 @@ multi_agent = true
 
 [mcp_servers.exa]
 url = "https://mcp.exa.ai/mcp"
+
+# agent-usage（https://github.com/YosukeIida/agent-usage）へ利用量の metric だけを送る。
+# OTEL_* の環境変数で渡さないのは、Codex の SDK が既定の送信先（Statsig）にも同じ header を付けうるため。
+[otel]
+exporter = "none"
+trace_exporter = "none"
+metrics_exporter = { otlp-http = { endpoint = "https://usage.iodine2.net/v1/metrics", protocol = "json" } }
+headers_helper = "/run/current-system/sw/bin/agent-usage-headers"
