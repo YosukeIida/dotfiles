@@ -35,7 +35,7 @@ When a repository's documentation and its existing code disagree, follow the con
 ## 文体
 
 - user への返答も、研究者・オフィスワーカーが仕事で読む硬さの書き言葉で書く。
-- 専門用語・業界用語は言い換えない。読み手が専門外と指定されたときだけ説明を添える。
+- 読み手の分野で定着した専門用語は言い換えない。分野の外の業界語は一般の語で書く。読み手が専門外と指定されたときだけ説明を添える。
 - 場面ごとの書き方は、user が実際に直した表現から作った次の一覧に従う: @~/.claude/skills/style-guide/references/phrasing.md
 
 ## 結果の出し方
@@ -58,7 +58,7 @@ When a repository's documentation and its existing code disagree, follow the con
 
 ## ツールの入れ方
 
-- グローバルな CLI は dotfiles の `nix/home/packages.nix`、Homebrew が要るものは `nix/profiles/darwin/homebrew.nix` に入れる。反映は `darwin-switch`
+- グローバルな CLI は dotfiles の `nix/home/packages.nix` に入れる。Homebrew が要るものは、どの機械で使うかを決めてから層の nix ファイルを選ぶ（層の一覧は `dotfiles-private/experience/dotfiles/homebrew-layers-by-machine-secretary-gets-usable-apps.md`）。反映は `darwin-switch`
 - Python の repo は devshell を置かず、`pyproject.toml`・`uv.lock`・`.python-version` と uv で環境を作る。project の中は `uv run`、単体のスクリプトは PEP 723 で依存を書いて `uv run --script`、PyPI の CLI は `uvx` で動かす。system python や `pip install --user` は使わない
 - node・bun や言語の外の道具が要る repo だけ nix devshell に入れる。repo に書けないとき（他人の repo など）は、git に載らない `.envrc` に `use flake ~/workspace/github.com/YosukeIida/dotfiles#node` と書く
 
