@@ -22,6 +22,7 @@ norm() {
 # 走査を$( )の中に直接書かない: macOSの/bin/bash（3.2）は$( )の中のcaseのパターンを構文エラーにする
 scan() {
   for md in "$@"; do
+    [ -f "$root/$md" ] || { echo "$md: 文書が無い"; continue; }
     dir=$(dirname "$md")
     grep -on '`[^` ]*/[^` ]*`' "$root/$md" | while IFS= read -r hit; do
       line=${hit%%:*}
@@ -39,7 +40,7 @@ scan() {
       p=$(norm "$base/$tok") || continue
       # 先頭の要素がこのrepoに無いパスは失敗にしない: dotfiles-privateのパスや例の名前（../../victim）まで当たる
       [ -e "$root/${p%%/*}" ] || continue
-      [ -e "$root/$p" ] || echo "$md:$line: \`$tok\` がこのrepoに無い"
+      [ -e "$root/$p" ] || echo "$md:$line: \`$tok\`がこのrepoに無い"
     done
   done
 }
