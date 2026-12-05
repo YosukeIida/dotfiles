@@ -45,8 +45,6 @@
       "Bash(rm -rf *)",
       "Bash(git push --force*)",
       "Bash(git push -f*)",
-      "Bash(gh skill install:*)",
-      "Bash(gh skill update:*)",
       "Read(~/.claude/anthropic.env)",
       "Edit(~/.claude/anthropic.env)",
       "Read(~/.ssh/id_*)",

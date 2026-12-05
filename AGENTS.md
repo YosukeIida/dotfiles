@@ -30,6 +30,7 @@ public側のコードがprivateの実体を前提にしている箇所．private
 - 環境との差（python3ガードなど）は，pluginを書き換えずに環境の側の例外で吸収する
 - marketplaceはあっても，upstreamがpluginの`version`を上げない・Codex用のplugin定義が無いもの（例: writing-quotation）はvendorにする．vendorは取り込むたびに内容のdiffを目視する（プロンプトインジェクション対策）
 - 新しいskillディレクトリを足したら`darwin-switch`が必要（symlinkを張るため）
+- `gh skill`はpreview・search・publishだけに使い，`install`・`update`で自分の環境に配備しない．
 
 ## 落とし穴
 
