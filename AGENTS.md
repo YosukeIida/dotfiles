@@ -6,7 +6,7 @@ Mac の nix-darwin・home-manager・Homebrew の共通層と，agent の設定�
 
 - ここには公開できるものだけを置く．公開したくない自作 skill・経験知・調査記録・研究室 skill の vendor は `../dotfiles-private`（private repo）にある．判断に迷ったら private 側に置く（後から public へ昇格できる）
 - public flake は private へのアクセスなしで評価できること．private なソースを flake input にしない（公開 CI が壊れる）．private なものは実行時の存在チェックで任意化する
-- `nix/hosts/darwin/common/` は他人も fork して使う層で，`darwinFunctions.common` として export する．個人の値を入れない．Yosuke 専用の層は `dotfiles-private` の `nix/hosts/yosuke/`（`common.nix` が全機共通，`macbook-air.nix` / `mac-studio.nix` が機種固有）
+- `nix/` は他人も fork して使う層（入口は `nix/hosts/darwin/common/`）で，個人の値を入れない．Yosuke 専用の層は `dotfiles-private` の `nix/hosts/yosuke/`（`common.nix` が全機共通，`macbook-air.nix` / `mac-studio.nix` が機種固有）
 - 秘密値は agenix の暗号文（`secrets/*.age`）と recipients（`secrets/secrets.nix`）でここに持ち，`dotfiles-private` の `nix/hosts/yosuke/secrets.nix` が参照する．`agenix -e` / `-r` はこの repo の `secrets/` で行う
 
 ## private への実行時依存
@@ -37,4 +37,4 @@ public 側のコードが private の実体を前提にしている箇所．priv
 - plugin は `claude/settings.json` の `enabledPlugins` が正で，`claude/install-plugins.sh` が `darwin-switch` 時に同期する（削除も追従する）
 - `darwin-switch` の実体は `sudo darwin-rebuild switch --flake <dotfiles-private>#<attr> --override-input dotfiles git+file://<この repo>`．attr 名は各機の `hostname -s` と一致させる．この repo の nix の変更も，private の flake を通して効く
 - Claude Code / Codex のアカウント切替は `tools/agent-switch/`（設計と検証記録は同 README）
-- Claude Code の Bash ツールは `CLAUDE_CODE_SHELL=bash` で bash で動く（人の端末は zsh）．agent のコマンドから使う関数・alias は `zsh/zshrc` に書かず，bash と zsh の両方で動く構文で `shell/common.sh` に書く（`~/.bashrc` と zshrc の両方が source する）．`zsh/zshenv` の非対話シェル用の処理は Bash ツールでは走らない
+- Claude Code の Bash ツールは `CLAUDE_CODE_SHELL=bash` で bash で動く（人の端末は zsh）．agent のコマンドから使う関数・alias は `zsh/zshrc` に書かず `shell/common.sh` に書く．`zsh/zshenv` の非対話シェル用の処理は Bash ツールでは走らない

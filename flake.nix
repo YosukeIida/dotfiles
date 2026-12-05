@@ -69,6 +69,16 @@
         };
       };
 
+      checks.${system} = {
+        shell-common-bash-zsh =
+          pkgs.runCommand "shell-common-bash-zsh" { nativeBuildInputs = [ pkgs.zsh ]; }
+            ''
+              bash -n ${./shell/common.sh}
+              zsh -n ${./shell/common.sh}
+              touch $out
+            '';
+      };
+
       devShells.${system} = {
         node = pkgs.mkShell {
           packages = [
