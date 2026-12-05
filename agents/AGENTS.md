@@ -75,4 +75,4 @@ When a repository's documentation and its existing code disagree, follow the con
 
 過去の判断の前例: @~/.claude/experience-index.md
 `@` を展開しない agent（Codex など）は，判断に前例が要るとき，このパスを Read する．experience の索引は SessionStart hook が生成するキャッシュで，正本は `dotfiles-private/experience/`．
-knowledge には目録を置かない．作業中に出た語で hook が関係するノートを差し込む．差し込まれなくても，repo をまたぐ話題を調べる前には knowledge の repo を rg で探す．
+repoをまたぐ話題を調べる前には，hookがknowledgeのノートを差し込んでいなくても，knowledgeのrepoをrgで探す．
