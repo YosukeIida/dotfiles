@@ -6,12 +6,12 @@ Macのnix-darwin・home-manager・Homebrewの共通層と，agentの設定の本
 
 - ここには公開できるものだけを置く．公開したくない自作skill・経験知・調査記録・研究室skillのvendorは`../dotfiles-private`（private repo）にある．判断に迷ったらprivate側に置く（後からpublicへ昇格できる）
 - public flakeはprivateへのアクセスなしで評価できること．privateなソースをflake inputにしない（公開CIが壊れる）．privateなものは実行時の存在チェックで任意化する
-- `nix/`は他人もforkして使う層（入口は`nix/hosts/darwin/common/`）で，個人の値を入れない．Yosuke専用の層は`dotfiles-private`の`nix/hosts/yosuke/`
-- 秘密値（agenix）の`agenix -e`・`-r`はこのrepoの`secrets/`で行う．`dotfiles-private`の`nix/hosts/yosuke/secrets.nix`は参照するだけ
+- `nix/`は他人もforkして使う層（入口は`nix/hosts/darwin/common/`）で，個人の値を入れない．Yosuke専用の層は`dotfiles-private/nix/hosts/yosuke/`
+- 秘密値（agenix）の`agenix -e`・`-r`はこのrepoの`secrets/`で行う．`dotfiles-private/nix/hosts/yosuke/secrets.nix`は参照するだけ
 
 ## privateへの実行時依存
 
-public側のコードがprivateの実体を前提にしている箇所．private側の構成を変えるときはここを確認する．変数は`dotfiles-private`の`nix/hosts/yosuke/common.nix`が設定する．
+public側のコードがprivateの実体を前提にしている箇所．private側の構成を変えるときはここを確認する．変数は`dotfiles-private/nix/hosts/yosuke/common.nix`が設定する．
 
 - `claude/hooks/experience-inject.sh`: `EXPERIENCE_DIR`（`dotfiles-private/experience`）から`~/.claude/experience-index.md`を生成する
 - `claude/hooks/knowledge-recall.py`とwrap-up skill: `KNOWLEDGE_DIR`のノートを読む

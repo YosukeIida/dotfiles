@@ -77,6 +77,11 @@
               zsh -n ${./shell/common.sh}
               touch $out
             '';
+        doc-paths-exist = pkgs.runCommand "doc-paths-exist" { } ''
+          bash ${./scripts/check-doc-paths.sh} ${./.} \
+            AGENTS.md agents/AGENTS.md tools/agent-switch/README.md docs/directory-conventions.md
+          touch $out
+        '';
       };
 
       devShells.${system} = {
