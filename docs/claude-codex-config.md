@@ -21,6 +21,11 @@ recorded in the user config. Public skills are linked first and private skills
 are linked afterward, so a private skill with the same directory name takes
 precedence.
 
+Skills are linked as directories of this checkout, not deployed as one Nix
+derivation per skill (as agent-skills-nix does): skills refer to each other as
+`../other-skill/`, and through a symlink into the Nix store that `..` resolves
+to the store, where the other skills are not.
+
 ## Local state excluded from dotfiles
 
 | Product | Local state |
