@@ -19,7 +19,8 @@ norm() {
   printf '%s' "${out[*]}"
 }
 
-missing=$(
+# 走査を$( )の中に直接書かない: macOSの/bin/bash（3.2）は$( )の中のcaseのパターンを構文エラーにする
+scan() {
   for md in "$@"; do
     dir=$(dirname "$md")
     grep -on '`[^` ]*/[^` ]*`' "$root/$md" | while IFS= read -r hit; do
@@ -41,8 +42,9 @@ missing=$(
       [ -e "$root/$p" ] || echo "$md:$line: \`$tok\` がこのrepoに無い"
     done
   done
-)
+}
 
+missing=$(scan "$@")
 if [ -n "$missing" ]; then
   printf '%s\n' "$missing" >&2
   exit 1
