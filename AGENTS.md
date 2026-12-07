@@ -1,12 +1,9 @@
 # dotfiles
 
-Macのnix-darwin・home-manager・Homebrewの共通層と，agentの設定の本体．**public repo**．YosukeのMac2台と秘書のVMの構成は`../dotfiles-private`のflakeにあり，このrepoをflake inputとして使う．
-
 ## publicとprivateの境界
 
 - ここには公開できるものだけを置く．公開したくない自作skill・経験知・調査記録・研究室skillのvendorは`../dotfiles-private`（private repo）にある．判断に迷ったらprivate側に置く（後からpublicへ昇格できる）
-- public flakeはprivateへのアクセスなしで評価できること．privateなソースをflake inputにしない（公開CIが壊れる）．privateなものは実行時の存在チェックで任意化する
-- `nix/`は他人もforkして使う層（入口は`nix/hosts/darwin/common/`）で，個人の値を入れない．Yosuke専用の層は`dotfiles-private/nix/hosts/yosuke/`
+- `nix/`は他人もforkして使う層（入口は`nix/hosts/darwin/common/`）で，個人の値を入れない．
 - 秘密値（agenix）の`agenix -e`・`-r`はこのrepoの`secrets/`で行う．`dotfiles-private/nix/hosts/yosuke/secrets.nix`は参照するだけ
 
 ## privateへの実行時依存
