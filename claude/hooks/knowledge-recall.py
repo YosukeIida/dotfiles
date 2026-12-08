@@ -94,7 +94,9 @@ def event_paths(event):
         return []
     cwd = event.get("cwd") or os.getcwd()
     paths = [str(tool_input[k]) for k in PATH_KEYS if tool_input.get(k)]
-    paths += [t.strip("'\"") for t in re.split(r"[\s;&|<>()]+", str(tool_input.get("command", ""))) if "/" in t]
+    # コマンドの中のパスは，/ を含む語と，cwd からの相対で実在するファイル（head AGENTS.md，Codex の apply_patch の見出し）を拾う．
+    tokens = [t.strip("'\"") for t in re.split(r"[\s;&|<>()]+", str(tool_input.get("command", "")))]
+    paths += [t for t in tokens if "/" in t or (t and os.path.isfile(os.path.join(cwd, t)))]
     home = str(Path.home())
     out = []
     for p in paths:

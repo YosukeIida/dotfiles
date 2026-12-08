@@ -209,3 +209,14 @@ def test_experience_and_knowledge_share_one_output(tmp_path):
     record(tmp_path / "e" / "global", "omlx-rule", "when-words: 'omlx'\n")
     ctx = run(tmp_path, prompt("omlx が 409 を返す"))
     assert ctx.index("- omlx-rule") < ctx.index("omlx は読み込みの失敗を覚えて 409 を返す")
+
+
+def test_relative_file_named_in_a_command_counts_as_a_path(tmp_path):
+    knowledge(tmp_path)
+    record(tmp_path / "e" / "global", "agents-md", "when-paths: '*/AGENTS.md'\n")
+    (tmp_path / "AGENTS.md").write_text("x")
+    head = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Bash", "tool_input": {"command": "head -3 AGENTS.md"}}
+    assert "- agents-md" in run(tmp_path, head)
+    missing = {"hook_event_name": "PostToolUse", "session_id": "t", "tool_name": "Bash", "tool_input": {"command": "echo AGENTS.md > /dev/null"}}
+    (tmp_path / "AGENTS.md").unlink()
+    assert run(tmp_path, missing) == ""
