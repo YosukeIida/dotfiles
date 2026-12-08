@@ -20,10 +20,11 @@ EXP="${EXPERIENCE_DIR:-}"
 [ -n "$EXP" ] && [ -d "$EXP" ] || exit 0
 
 OUT="$HOME/.claude/experience-index.md"
-LIMIT=80
 
 # --- 現在の dir の短名を解決する ---
-root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+# worktree でも本体の repo の名前で引く（worktree のディレクトリ名は作業の単位の名前）
+common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+case "$common" in */.git) root=${common%/.git} ;; *) root=$(git rev-parse --show-toplevel 2>/dev/null || pwd) ;; esac
 short=$(basename "$root")
 manifest="${EXPERIENCE_MANIFEST:-}"
 if [ -n "$manifest" ] && [ -f "$manifest" ]; then
@@ -67,7 +68,6 @@ if [ -s "$queue" ]; then
   echo "" >> "$tmp"
 fi
 
-count=0
 for d in $dirs; do
   dir="$EXP/$d"
   [ -d "$dir" ] || continue
@@ -80,14 +80,8 @@ for d in $dirs; do
     desc=$(grep -m1 -E '^\*\*判断\*\*:' "$f" | sed 's/^\*\*判断\*\*: *//')
     [ -n "$desc" ] || desc=$(sed -n '/^---$/,/^---$/!p' "$f" | grep -m1 -vE '^\s*$|^#' | head -c 120)
     echo "- [${type:-note}/${conf:-B}] ${name} — ${desc}（${d}）" >> "$tmp"
-    count=$((count + 1))
   done
 done
-
-if [ "$count" -gt "$LIMIT" ]; then
-  echo "" >> "$tmp"
-  echo "> 警告: 索引が ${count} 行あり上限 ${LIMIT} を超えている。/wrap-up で棚卸し（archive・supersede）せよ。" >> "$tmp"
-fi
 
 mkdir -p "$HOME/.claude"
 mv "$tmp" "$OUT"
