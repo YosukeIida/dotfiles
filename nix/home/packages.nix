@@ -83,6 +83,12 @@ in
     # （基本の環境の PATH に node を置かない）のため、nix pin 済みの node を
     # この専用変数経由でだけ触れるようにしている。
     GWS_MULTI_ACCOUNT_NODE = "${pkgs.nodejs}/bin/node";
+    # spec-kit（`uvx --from specify-cli specify`）の bash スクリプトは、preset を入れた
+    # project のテンプレート解決に PyYAML 入りの python3 を要する。PATH の python3（uv の
+    # fallback）には PyYAML が無く失敗する。no-language-runtime-in-base-env に従い、
+    # PATH には置かず spec-kit の専用変数からだけ使わせる。nixpkgs の spec-kit（0.0.90）は
+    # 古すぎて今の project を作れないので、本体は uvx で動かす。
+    SPECKIT_PYTHON_EXECUTABLE = "${pkgs.python3.withPackages (ps: [ ps.pyyaml ])}/bin/python3";
     # agent-browser は headed（通常ウィンドウ・ハードウェア GPU）で起動する。
     # headless だと swiftshader（CPU での GPU エミュレーション）で描画され、
     # 閉じ忘れた放置ページが数コアを焼き続ける事故が起きた（2026-08-03〜06）。
