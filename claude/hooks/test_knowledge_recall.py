@@ -14,7 +14,9 @@ def note(dir, slug, title, description, status="draft", aliases=""):
 
 
 def run(tmp_path, event):
-    env = dict(os.environ, KNOWLEDGE_DIR=str(tmp_path / "k"), KNOWLEDGE_RECALL_STATE=str(tmp_path / "state"))
+    env = dict(os.environ, KNOWLEDGE_DIR=str(tmp_path / "k"), KNOWLEDGE_RECALL_STATE=str(tmp_path / "state"),
+               EXPERIENCE_DIR=str(tmp_path / "e"), EXPERIENCE_MANIFEST=str(tmp_path / "e" / "manifest.tsv"))
+    event = {"cwd": str(tmp_path), **event}
     out = subprocess.run([sys.executable, HOOK], input=json.dumps(event), capture_output=True, text=True, env=env, check=True)
     return json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"] if out.stdout.strip() else ""
 
@@ -84,3 +86,126 @@ def test_tool_failure_uses_command_and_error_lines_only(tmp_path):
     read = {"hook_event_name": "PostToolUse", "session_id": "t", "tool_name": "Read",
             "tool_input": {"file_path": "/x/a.txt"}, "tool_response": "Error: docker compose worktree volume"}
     assert run(tmp_path, read) == ""
+
+
+def test_successful_tool_use_searches_paths_not_command_text(tmp_path):
+    knowledge(tmp_path)
+    script = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Bash",
+              "tool_input": {"command": "python3 - <<'EOF'\nprint('docker compose volume worktree')\nEOF"}}
+    assert run(tmp_path, script) == ""
+    edit = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Edit",
+            "tool_input": {"file_path": "/srv/app/docker-compose-volumes/worktree.yml"}}
+    assert "docker compose" in run(tmp_path, edit)
+
+
+def test_scratchpad_and_herdr_worktree_prefixes_do_not_match(tmp_path):
+    knowledge(tmp_path)
+    note(tmp_path / "k", "herdr-scratchpad", "herdr の workspaces と scratchpad の置き場", "experience-recall の単位")
+    read = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Read",
+            "tool_input": {"file_path": f"{Path.home()}/herdr/workspaces/dotfiles/experience-recall/a.txt"}}
+    assert run(tmp_path, read) == ""
+    scratch = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Read",
+               "tool_input": {"file_path": "/private/tmp/claude-501/-Users-o-herdr-workspaces/0a1b/scratchpad/a.txt"}}
+    assert run(tmp_path, scratch) == ""
+
+
+def record(dir, name, when="", why="前の判断で決めた", premise="今の構成", decision=None):
+    dir.mkdir(parents=True, exist_ok=True)
+    (dir / f"{name}.md").write_text(
+        f"---\ntype: decision\nlast-verified: 2026-12-08\n{when}---\n"
+        f"**判断**: {decision or name + ' のときはこうする'}\n**Why**: {why}\n**前提**（これが変わったら疑う）: {premise}\n**確度**: A\n関連: [[x]]\n\n根拠（session）．\n")
+
+
+def experience(tmp_path):
+    e = tmp_path / "e"
+    record(e / "global", "handover-one-file", "when-words: 'HANDOVER, 引き継ぎ書'\nwhen-paths: '*/HANDOVER*.md'\n")
+    record(e / "global", "no-when-record")
+    record(e / "global", "push-rule", "when-commands: 'git push, mcp__slack'\n")
+    record(e / "dotfiles", "dotfiles-only", "when-words: '引き継ぎ書, darwin-switch'\n")
+    record(e / "drafts", "draft-record", "when-words: '引き継ぎ書'\n")
+    record(e / "archive", "old-record", "when-words: '引き継ぎ書'\n")
+    (e / "manifest.tsv").write_text("workspace/github.com/o/dotfiles\tdotfiles\n")
+    (e / "GROUPS.md").write_text("<!--\ndotfiles, global-like\n-->\n## dotfiles\ndotfiles, dotfiles-private\n")
+    return e
+
+
+def test_prompt_word_injects_one_record_with_decision_why_premise_and_name(tmp_path):
+    knowledge(tmp_path)
+    e = experience(tmp_path)
+    ctx = run(tmp_path, prompt("今日の引き継ぎ書を書いて"))
+    assert "- handover-one-file" in ctx and "**Why**: 前の判断で決めた" in ctx and "**前提**" in ctx and "**確度**: A" in ctx
+    assert "「前提が外れた: handover-one-file」" in ctx
+    assert str(e / "global" / "handover-one-file.md") in ctx
+    assert "dotfiles-only" not in ctx and "draft-record" not in ctx and "old-record" not in ctx
+    assert "根拠" not in ctx and "関連" not in ctx
+
+
+def test_record_without_when_or_without_match_is_never_injected(tmp_path):
+    knowledge(tmp_path)
+    experience(tmp_path)
+    assert run(tmp_path, prompt("no-when-record のときはどうする")) == ""
+    assert run(tmp_path, prompt("handovers を見て")) == ""
+
+
+def test_repo_scope_comes_from_manifest_and_groups(tmp_path):
+    knowledge(tmp_path)
+    experience(tmp_path)
+    repo = tmp_path / "workspace/github.com/o/dotfiles-private"
+    repo.mkdir(parents=True)
+    ctx = run(tmp_path, {**prompt("darwin-switch の後で"), "cwd": str(repo)})
+    assert "- dotfiles-only" in ctx
+
+
+def test_worktree_resolves_to_its_main_repo(tmp_path):
+    knowledge(tmp_path)
+    experience(tmp_path)
+    main = tmp_path / "workspace/github.com/o/dotfiles"
+    main.mkdir(parents=True)
+    git = lambda *a: subprocess.run(["git", "-C", str(main), *a], check=True, capture_output=True)
+    git("init", "-q")
+    git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init")
+    git("worktree", "add", "-q", str(tmp_path / "wt" / "unit"))
+    assert "- dotfiles-only" in run(tmp_path, {**prompt("darwin-switch の後で"), "cwd": str(tmp_path / "wt" / "unit")})
+
+
+def test_next_matching_record_comes_after_the_first_is_seen(tmp_path):
+    knowledge(tmp_path)
+    experience(tmp_path)
+    repo = tmp_path / "workspace/github.com/o/dotfiles"
+    repo.mkdir(parents=True)
+    first = run(tmp_path, {**prompt("引き継ぎ書と HANDOVER を直して"), "cwd": str(repo)})
+    assert "- handover-one-file" in first and "dotfiles-only" not in first
+    second = run(tmp_path, {**prompt("引き継ぎ書を直して"), "cwd": str(repo)})
+    assert "- dotfiles-only" in second
+    assert run(tmp_path, {**prompt("引き継ぎ書を直して"), "cwd": str(repo)}) == ""
+
+
+def test_tool_paths_and_commands_match_globs_and_prefixes(tmp_path):
+    knowledge(tmp_path)
+    experience(tmp_path)
+    edit = {"hook_event_name": "PostToolUse", "session_id": "a", "tool_name": "Write", "tool_input": {"file_path": "docs/HANDOVER.md"}}
+    assert "- handover-one-file" in run(tmp_path, edit)
+    push = {"hook_event_name": "PostToolUse", "session_id": "b", "tool_name": "Bash",
+            "tool_input": {"command": "cd x && GIT_SSH=ssh git push origin main"}}
+    assert "- push-rule" in run(tmp_path, push)
+    pushy = {"hook_event_name": "PostToolUse", "session_id": "c", "tool_name": "Bash", "tool_input": {"command": "git pushd"}}
+    assert run(tmp_path, pushy) == ""
+    slack = {"hook_event_name": "PostToolUse", "session_id": "d", "tool_name": "mcp__slack-nutmeg__slack_send_message", "tool_input": {}}
+    assert "- push-rule" in run(tmp_path, slack)
+
+
+def test_long_record_keeps_decision_and_premise_and_fits_the_budget(tmp_path):
+    knowledge(tmp_path)
+    e = tmp_path / "e"
+    record(e / "global", "long-why", "when-words: 'omlx'\n", why="長い理由。" * 600, premise="前提の全文")
+    ctx = run(tmp_path, prompt("omlx が 409 を返す"))
+    assert "**判断**: long-why のときはこうする" in ctx and "前提の全文" in ctx and "**確度**: A" in ctx
+    assert "…" in ctx and len(ctx) <= 2000
+    assert "omlx は読み込みの失敗" not in ctx
+
+
+def test_experience_and_knowledge_share_one_output(tmp_path):
+    knowledge(tmp_path)
+    record(tmp_path / "e" / "global", "omlx-rule", "when-words: 'omlx'\n")
+    ctx = run(tmp_path, prompt("omlx が 409 を返す"))
+    assert ctx.index("- omlx-rule") < ctx.index("omlx は読み込みの失敗を覚えて 409 を返す")
