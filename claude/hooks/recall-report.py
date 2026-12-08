@@ -3,10 +3,11 @@
 # ///
 """knowledge-recall.py の記録（log.jsonl）から，経験知の差し込みを数え，判定用の標本を書き出す．
 
-  uv run --script recall-report.py --since 2026-12-08 [--sample 60 --out sample.jsonl]
+  uv run --script recall-report.py --since 2026-12-08 [--sample 60 --out sample.jsonl] [--misses 40 --misses-out misses.jsonl]
 
 標本の各行には，差し込んだレコードと一致した語・glob・コマンドに，Claude Code の transcript から引いた契機
 （発言の文か道具の入力）を添える．Codex・opencode のセッションは transcript の場所が違うので，契機は空になる．
+当たり漏れの標本は，経験知を差し込まなかった発言から引く（記録は当たった場面しか残さないため）．
 """
 import argparse
 import collections
@@ -52,6 +53,8 @@ def main():
     ap.add_argument("--since", required=True, help="YYYY-MM-DD（この日の 0 時以降の記録を数える）")
     ap.add_argument("--sample", type=int, default=0)
     ap.add_argument("--out")
+    ap.add_argument("--misses", type=int, default=0)
+    ap.add_argument("--misses-out")
     a = ap.parse_args()
     since = dt.datetime.fromisoformat(a.since).timestamp()
     rows = [json.loads(l) for l in open(STATE / "log.jsonl") if l.strip()]
@@ -76,6 +79,19 @@ def main():
                 w.write(json.dumps({"ts": r["ts"], "session": r["session"], "event": r["event"], "record": r["experience"]["injected"][0],
                                     "hits": hits, "trigger": trigger(ev, r["ts"], kind)}, ensure_ascii=False) + "\n")
         print(f"標本 {min(a.sample, len(exp))} 件を {a.out} に書いた")
+    if a.misses and a.misses_out:
+        quiet = [r for r in rows if r["event"] == "UserPromptSubmit" and not (r.get("experience") or {}).get("injected")]
+        n = 0
+        with open(a.misses_out, "w") as w:
+            for r in random.Random(0).sample(quiet, len(quiet)):
+                prompt = trigger(transcript_events(r["session"]), r["ts"], "prompt")
+                if not prompt.strip() or prompt.lstrip().startswith("<"):
+                    continue
+                w.write(json.dumps({"ts": r["ts"], "session": r["session"], "prompt": prompt}, ensure_ascii=False) + "\n")
+                n += 1
+                if n == a.misses:
+                    break
+        print(f"当たり漏れの標本 {n} 件を {a.misses_out} に書いた")
 
 
 if __name__ == "__main__":
