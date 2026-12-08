@@ -21,8 +21,9 @@ import time
 from pathlib import Path
 
 KNOWLEDGE = Path(os.environ.get("KNOWLEDGE_DIR", Path.home() / "workspace/github.com/YosukeIida/knowledge"))
-EXPERIENCE = os.environ.get("EXPERIENCE_DIR", "")
-MANIFEST = os.environ.get("EXPERIENCE_MANIFEST", "")
+# Codex の共有の app-server は login shell の環境変数を持たずに hook を起こすので，KNOWLEDGE_DIR と同じく既定の置き場を持つ．
+EXPERIENCE = os.environ.get("EXPERIENCE_DIR", str(Path.home() / "workspace/github.com/YosukeIida/dotfiles-private/experience"))
+MANIFEST = os.environ.get("EXPERIENCE_MANIFEST", str(Path(EXPERIENCE) / "manifest.tsv"))
 STATE = Path(os.environ.get("KNOWLEDGE_RECALL_STATE", Path.home() / ".local/state/knowledge-recall"))
 # Codex は約 2,500 トークンを超える hook の出力をファイルに逃がすので、日本語 1 文字 ≒ 1 トークンとして下回らせる。
 # experience と knowledge で 1 つの枠を分け、experience を先に入れる。
