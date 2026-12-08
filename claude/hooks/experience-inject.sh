@@ -56,7 +56,7 @@ tmp=$(mktemp)
   echo "<!-- 機械生成: experience-inject.sh が SessionStart ごとに更新する。手で編集しない -->"
   echo "# 経験知の索引（現役レコードのみ・詳細は各ファイルを Read）"
   echo ""
-  echo "本文は \`${EXP}/<行末の括弧の名前>/<名前>.md\` にある．1行の前提が今の場面に当てはまるか迷ったら，本文のWhyと前提をReadしてから判断する．"
+  echo "本文は \`${EXP}/<括弧の中の名前>/<名前>.md\` にある．場面の付いた行は，その場面になると hook（knowledge-recall.py）が判断・Why・前提を差し込む．差し込まれていなくても今の作業に当てはまりそうなら，本文をReadしてから判断する．場面の無い行は判断の全文を載せている．"
   echo ""
 } > "$tmp"
 
@@ -74,12 +74,21 @@ for d in $dirs; do
   for f in "$dir"/*.md; do
     [ -f "$f" ] || continue
     name=$(basename "$f" .md)
-    # frontmatter から type、本文から 判断/確度 の1行を引く
-    type=$(sed -n '/^---$/,/^---$/p' "$f" | awk -F': *' '$1=="type"{print $2; exit}')
+    # frontmatter から type と when-*、本文から 判断/確度 の1行を引く
+    fm=$(sed -n '/^---$/,/^---$/p' "$f")
+    type=$(printf '%s\n' "$fm" | awk -F': *' '$1=="type"{print $2; exit}')
     conf=$(grep -m1 -oE '\*\*確度\*\*: *[SAB]' "$f" | grep -oE '[SAB]$')
+    when() { printf '%s\n' "$fm" | sed -n "s/^when-$1: *['\"]\(.*\)['\"] *\$/\1/p"; }
+    scene=$(w=$(when words); p=$(when paths); c=$(when commands)
+            printf '%s%s%s' "$w" "${p:+ / パス: $p}" "${c:+ / コマンド: $c}")
+    if [ -n "$scene" ]; then
+      # 場面が合えば hook が本文を差し込むので、索引には名前と場面だけを載せる
+      echo "- [${type:-note}/${conf:-B}] ${name}（${d}） — 場面: ${scene# / }" >> "$tmp"
+      continue
+    fi
     desc=$(grep -m1 -E '^\*\*判断\*\*:' "$f" | sed 's/^\*\*判断\*\*: *//')
     [ -n "$desc" ] || desc=$(sed -n '/^---$/,/^---$/!p' "$f" | grep -m1 -vE '^\s*$|^#' | head -c 120)
-    echo "- [${type:-note}/${conf:-B}] ${name} — ${desc}（${d}）" >> "$tmp"
+    echo "- [${type:-note}/${conf:-B}] ${name}（${d}） — ${desc}" >> "$tmp"
   done
 done
 
