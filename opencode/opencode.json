@@ -1,4 +1,5 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "opencode/glm-5.3-flash-free#high"
+  "model": "opencode/glm-5.3-flash-free#high",
+  "plugins": ["/Users/yosuke/workspace/github.com/YosukeIida/dotfiles/opencode/plugins/agent-context"]
 }
