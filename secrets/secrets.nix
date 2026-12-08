@@ -29,4 +29,5 @@ in
   "cctag-slack_nutmeg_workspace.age".publicKeys = all;
   "gh-lab-skills-pat.age".publicKeys = all; # fine-grained PAT, read-only Contents on TMLlaboratory/lab-claude-skills
   "agent-usage-ingest.age".publicKeys = all; # Access service token for agent-usage ingest (usage.iodine2.net/v1), expires 2027-12-04
+  "airmute-discord.age".publicKeys = all; # Discord application client id and secret for AirMute (CLIENT_ID=/CLIENT_SECRET= lines)
 }
