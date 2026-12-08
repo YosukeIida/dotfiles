@@ -55,6 +55,8 @@ tmp=$(mktemp)
   echo "<!-- 機械生成: experience-inject.sh が SessionStart ごとに更新する。手で編集しない -->"
   echo "# 経験知の索引（現役レコードのみ・詳細は各ファイルを Read）"
   echo ""
+  echo "本文は \`${EXP}/<行末の括弧の名前>/<名前>.md\` にある．1行の前提が今の場面に当てはまるか迷ったら，本文のWhyと前提をReadしてから判断する．"
+  echo ""
 } > "$tmp"
 
 # 未 wrap-up セッションのキューがあれば冒頭で通知する（消し込みは /wrap-up の担当）
