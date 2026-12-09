@@ -52,7 +52,11 @@ When a repository's documentation and its existing code disagree, follow the con
 - Grow the system in layers: start from the smallest version that works end to end, and never trade a working product for unfinished complexity.
 - Lean on the dependencies already in the project before writing your own or adding packages. Do not assume a library lacks a capability without checking its documentation and types.
 - Make architectural decisions for the long term. Do not accept a stopgap that only works for now and is meant to be replaced later.
-- 書き分け（t_wada）: コードにはHow，テストコードにはWhat，コミットログにはWhy，コードコメントにはWhy not（あえて採らなかった方法とその理由）を書く．コードコメントにはWhy not以外を基本的に書かない．
+- 書き分け（t_wadaの分担から，コードコメントを除いたもの）:
+  - コードにはHow，テストコードにはWhat，コミットログにはWhyを書く．
+  - コードにコメントを書かない．agentが実装の代わりにコメントで済ませるのを防ぐためである．例外は，ツールが読む指示（linterや型検査の抑制など），ライセンス・出典の表記，ponytailの`shortcut: <限界>, <作り直す条件>`の印だけ．
+  - `shortcut:`は，今の要件をすべて満たしたうえで，要件の外にある限界（件数が増えたら遅くなる，など）に付ける．今の要件のうち実装していない所には付けない．そこは実装するか，できない理由を報告に書く．
+  - 採らなかった方法とその理由（Why not）は，そのcommitのコミットログに書く．後でコードを直す人が同じ方法を試し直しそうなもの（試して失敗した方法，外部の制約で使えない方法）は，そのrepoのdocsにも書く．コミットログは，今のコードを読む人の目に入らないためである．
 
 ## Codexへの委譲
 
