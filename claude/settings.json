@@ -277,9 +277,17 @@
     "herdr-agent-view@dotfiles-local": true,
     "slash-substring@dotfiles-local": true,
     "egatari@egatari": true,
-    "egatari-studio@egatari": true
+    "egatari-studio@egatari": true,
+    "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
+      },
+      "autoUpdate": true
+    },
     "YosukeIida": {
       "source": {
         "source": "github",
