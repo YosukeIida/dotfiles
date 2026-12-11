@@ -80,6 +80,15 @@
             "command": "[ -x \"$GWS_MULTI_ACCOUNT_NODE\" ] && [ -f \"$HOME/.claude/skills/gws-multi-account/hooks/hook.js\" ] && \"$GWS_MULTI_ACCOUNT_NODE\" \"$HOME/.claude/skills/gws-multi-account/hooks/hook.js\" || exit 0"
           }
         ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /Users/yosuke/workspace/github.com/YosukeIida/dotfiles/claude/hooks/pstack-hc-gate.sh"
+          }
+        ]
       }
     ],
     "SessionStart": [
