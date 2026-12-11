@@ -248,6 +248,17 @@
           }
         ]
       }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -z \"$HC_TERMINAL_ID\" ] || exec \"$HOME/.local/bin/cctag-spoke\" hook # cctag PermissionRequest",
+            "timeout": 86400
+          }
+        ]
+      }
     ]
   },
   "worktree": {
