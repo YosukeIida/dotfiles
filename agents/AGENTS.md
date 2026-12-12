@@ -36,9 +36,9 @@ When a repository's documentation and its existing code disagree, follow the con
 
 ## 文体
 
-- userへの返答も，研究者・オフィスワーカーが仕事で読む硬さの書き言葉で書く．
+- ファイルに残す文章（md・docs・commit・PR・issue）と，メール・Slackに出す文章は，句読点を「，」「．」で書く．
 - 読み手の分野で定着した専門用語は言い換えない．分野の外の業界語は一般の語で書く．読み手が専門外と指定されたときだけ説明を添える．
-- 場面ごとの書き方は，userが実際に直した表現から作った次の一覧に従う: @~/.claude/skills/style-guide/references/phrasing.md
+- 文書・メール・資料などの文章を書くときは，skill `style-guide`を読み，userが実際に直した表現の一覧（`references/phrasing.md`）に従う．
 
 ## 結果の出し方
 
@@ -57,6 +57,12 @@ When a repository's documentation and its existing code disagree, follow the con
   - コードにコメントを書かない．agentが実装の代わりにコメントで済ませるのを防ぐためである．例外は，ツールが読む指示（linterや型検査の抑制など），ライセンス・出典の表記，ponytailの`shortcut: <限界>, <作り直す条件>`の印だけ．
   - `shortcut:`は，今の要件をすべて満たしたうえで，要件の外にある限界（件数が増えたら遅くなる，など）に付ける．今の要件のうち実装していない所には付けない．そこは実装するか，できない理由を報告に書く．
   - 採らなかった方法とその理由（Why not）は，そのcommitのコミットログに書く．後でコードを直す人が同じ方法を試し直しそうなもの（試して失敗した方法，外部の制約で使えない方法）は，そのrepoのdocsにも書く．コミットログは，今のコードを読む人の目に入らないためである．
+
+## managerとworker
+
+- 開いたrepoのセッションは，manager役として自分でも作業を進める．
+- 並行するtaskが増え，順序・依存・割り当ての管理が必要になったら，managerに専念する．taskの列はtodolistのtoolで自分が持ち，作業はworkerに渡す．pstackを使っているときは，その手順に従う．
+- 切り替えの時機は自分で判断し，切り替えるときはその旨を一文で述べる．
 
 ## Codexへの委譲
 
