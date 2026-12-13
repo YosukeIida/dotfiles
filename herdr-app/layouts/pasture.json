@@ -94,7 +94,7 @@
           },
           "window_drag": true,
           "content": {
-            "mod": "tabs"
+            "mod": "tabs-tasks"
           }
         },
         {
@@ -162,6 +162,16 @@
                       "type": "block",
                       "content": {
                         "mod": "changes"
+                      }
+                    },
+                    {
+                      "id": "tasks",
+                      "type": "block",
+                      "content": {
+                        "mod": "activity",
+                        "props": {
+                          "view": "tasks"
+                        }
                       }
                     }
                   ]

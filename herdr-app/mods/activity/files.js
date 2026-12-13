@@ -278,8 +278,8 @@ export default class Files {
       case "reveal": {
         const what = paths[0] ?? target.folder;
         const uri = "file://" + what.split("/").map(encodeURIComponent).join("/");
-        sh('gdbus call --session --dest org.freedesktop.FileManager1 --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems "[\'$1\']" "" >/dev/null 2>&1 || xdg-open "$2" >/dev/null 2>&1',
-          [uri, parentOf(what)]).catch(() => {});
+        sh('if [ "$(uname)" = Darwin ]; then open -R "$3"; else gdbus call --session --dest org.freedesktop.FileManager1 --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems "[\'$1\']" "" >/dev/null 2>&1 || xdg-open "$2" >/dev/null 2>&1; fi',
+          [uri, parentOf(what), what]).catch(() => {});
         return;
       }
       case "open-ext": return task(on ? "Downloading…" : null, () => openExternally(paths[0], on));

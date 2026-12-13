@@ -21,9 +21,10 @@ import Titlebar from "./titlebar.js";
 import PanelBar from "./panelbar.js";
 import Spaces from "./spaces.js";
 import Agents from "./agents.js";
+import Tasks from "./tasks.js";
 import { FileMenu, FilePrompt } from "./fileops.js";
 
-const VIEWS = { bar: Bar, files: Files, browse: Browse, search: Search, git: Git, editor: EditorPane, titlebar: Titlebar, panelbar: PanelBar, spaces: Spaces, agents: Agents, remote: Spaces, menu: FileMenu, fileprompt: FilePrompt };
+const VIEWS = { bar: Bar, files: Files, browse: Browse, search: Search, git: Git, editor: EditorPane, titlebar: Titlebar, panelbar: PanelBar, spaces: Spaces, agents: Agents, tasks: Tasks, remote: Spaces, menu: FileMenu, fileprompt: FilePrompt };
 
 export default class Activity extends View {
   init(initProps, cx) {
