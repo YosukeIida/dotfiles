@@ -365,7 +365,8 @@
       "source": {
         "source": "github",
         "repo": "egatari/egatari-studio"
-      }
+      },
+      "autoUpdate": true
     },
     "ponytail": {
       "source": {
