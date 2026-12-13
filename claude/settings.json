@@ -422,6 +422,7 @@
   },
   "tui": "fullscreen",
   "autoMemoryEnabled": false,
+  "cleanupPeriodDays": 36500,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
