@@ -68,6 +68,12 @@ When a repository's documentation and its existing code disagree, follow the con
 
 - Codexに作業を頼むときは，skill `peek-hc-agent`でhcの端末として起動する．Herdr appのpeekでCodexの作業が見えるようにするためである．
 
+## worktreeでの作業
+
+- 新しいworktreeを作って作業するときは，今のcwdのままパスで触らず，Herdr appにそのworktreeのspaceを作ってagentをそこで動かす．Herdrのfilesはフォーカスしているpaneのcwdを開くので，userはspaceを切り替えて見るファイルツリーを切り替える．
+- worktreeは`~/herdr/workspaces/<repo>/<branch>`に作り，`herdr-app do space.new --folder <worktree> --argv '["claude"]' --task "<作業>" --focus false`で起動する．`--name`は付けない（名前の無いspaceはrepoのspaceの下に並ぶ）．
+- herdr-agent-teamとpstack-hcは，席をworktreeで起動し直す手順を持つので，そちらに従う．
+
 ## ツールの入れ方
 
 - グローバルなCLIはdotfilesの`nix/home/packages.nix`に入れる．Homebrewが要るものは，どの機械で使うかを決めてから層のnixファイルを選ぶ（層の一覧は`dotfiles-private/experience/dotfiles/homebrew-layers-by-machine-secretary-gets-usable-apps.md`）．反映は`darwin-switch`
