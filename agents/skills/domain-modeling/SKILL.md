@@ -4,7 +4,7 @@ description: Build and sharpen a project's domain model. Use when discussing cod
 metadata:
     vendor-repo: mattpocock/skills
     vendor-path: skills/engineering/domain-modeling/SKILL.md
-    vendor-commit: d80fa0f4ebe0c5714af0adf8670336065233ecc6
+    vendor-commit: de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
     vendor-extra-paths: skills/engineering/domain-modeling/ADR-FORMAT.md skills/engineering/domain-modeling/GLOSSARY-FORMAT.md
 ---
 
@@ -14,7 +14,7 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
-Most repos have a single context:
+Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense:
 
 ```
 /

@@ -2,9 +2,9 @@
 name: gws-multi-account
 description: 'Run the gws CLI (Google Workspace CLI) against multiple accounts stored under ~/.config/gws/<email>/, with metadata in ~/.config/gws/accounts.json. Always load this skill when executing any gws command so the right account is selected. Covers account selection, adding new accounts, migrating legacy flat ~/.config/gws/ setups, and the non-blocking `gws auth login` OAuth flow (background-spawn + poll; never run `gws auth login` in the foreground from an agent).'
 metadata:
-    vendor-repo: indentcorp/gws-multi-account
+    vendor-repo: devxoul/gws-multi-account
     vendor-path: skills/gws-multi-account/SKILL.md
-    vendor-commit: e73dcbb12e581c51a259e0d5bf827b684faf997a
+    vendor-commit: 1f8172789bc91e3f481c72f330d181b852205b05
     vendor-extra-paths: skills/gws-multi-account/references/auth-login.md hooks/hook.js
 ---
 

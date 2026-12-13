@@ -4,7 +4,7 @@ description: "日本語での会話・相談への返答，文章の新規作成
 metadata:
   vendor-repo: AnIT012/nihongo
   vendor-path: nihongo/SKILL.md
-  vendor-commit: f12455390e4dd4c53decd5d12d659aafcdb24dfd
+  vendor-commit: 290f2817fb50fd16d98aa7b3c9093a9119a92339
   vendor-extra-paths: nihongo/ALWAYS.md nihongo/references/ai-patterns.md nihongo/references/business-email.md nihongo/references/conversation.md nihongo/references/craft.md nihongo/references/entry-sheet.md nihongo/references/essays-and-promotion.md nihongo/references/keigo.md nihongo/references/make-profile.md nihongo/references/marketing-copy.md nihongo/references/media.md nihongo/references/messaging.md nihongo/references/notices.md nihongo/references/orthography.md nihongo/references/personal-profile.md nihongo/references/register.md nihongo/references/review.md nihongo/references/slides-and-documents.md nihongo/references/speech.md nihongo/references/technical-writing.md nihongo/references/titles.md nihongo/references/translation.md nihongo/references/ui-copy.md nihongo/scripts/__init__.py nihongo/scripts/check_meaning.py nihongo/scripts/cli.py nihongo/scripts/inbox.py nihongo/scripts/revert_broken.py nihongo/scripts/trim_commas.py
   version: "3.1.1"
 ---

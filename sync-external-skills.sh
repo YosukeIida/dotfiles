@@ -20,7 +20,7 @@
 #        Codex 用の plugin 定義も無く、移すと Codex から skill が消える。
 #        domain-modeling は SKILL.md から ADR-FORMAT.md / GLOSSARY-FORMAT.md を相対参照
 #        するため、この2ファイルも extra_files で同じ rev から一緒に vendor する。
-#        gws-multi-account（indentcorp/gws-multi-account）も同じ理由:
+#        gws-multi-account（devxoul/gws-multi-account）も同じ理由:
 #        本体は Bun/npm でビルドする Claude Code plugin（PreToolUse hook が
 #        `node hooks/hook.js` を実行）だが、`/plugin install` は上記と同じ理由に加えて
 #        node をグローバル PATH に常駐させる必要が生じ no-language-runtime-in-base-env と衝突するため
@@ -76,7 +76,7 @@ WRITING_QUOTATION_REV="3b039715d24b401eb3495dd4154ce9b6f39b3c68"
 # 単体でも自動発動する。パッチ不要。
 GRILLING_REPO="mattpocock/skills"
 GRILLING_PATH="skills/productivity/grilling/SKILL.md"
-GRILLING_REV="7739eaed7f8f3915437a8def198a6d0d7206dbc7"
+GRILLING_REV="1fffdf0c54d934d4cde43044cdf7477ec5284dfd"
 
 # domain-modeling: GLOSSARY.md（2026-10 に upstream が CONTEXT.md から改名）/ ADR の執筆規律。SKILL.md 本文が同ディレクトリの
 # ADR-FORMAT.md / GLOSSARY-FORMAT.md を相対参照するため、この2ファイルも一緒に vendor
@@ -84,7 +84,7 @@ GRILLING_REV="7739eaed7f8f3915437a8def198a6d0d7206dbc7"
 DOMAIN_MODELING_REPO="mattpocock/skills"
 DOMAIN_MODELING_PATH="skills/engineering/domain-modeling/SKILL.md"
 DOMAIN_MODELING_EXTRA="skills/engineering/domain-modeling/ADR-FORMAT.md skills/engineering/domain-modeling/GLOSSARY-FORMAT.md"
-DOMAIN_MODELING_REV="d80fa0f4ebe0c5714af0adf8670336065233ecc6"
+DOMAIN_MODELING_REV="de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e"
 
 # grill-with-docs: 上記2つへの一行委譲オーケストレータ。upstream の
 # `disable-model-invocation: true` を strip_pattern で落とし、
@@ -106,10 +106,10 @@ GRILL_WITH_DOCS_REV="447ca70872026d5b79d6073a546dac082117fed7"
 # hooks/hook.js・references/auth-login.md だけが更新されて SKILL.md に触れられない
 # ケースも、vendor-extra-paths metadata（sync_repo_file が extra_files から自動生成）
 # 経由で同じ scan_vendor_pins が検知する（dotfiles-private の nix/hosts/yosuke/common.nix）。
-GWS_MULTI_ACCOUNT_REPO="indentcorp/gws-multi-account"
+GWS_MULTI_ACCOUNT_REPO="devxoul/gws-multi-account"
 GWS_MULTI_ACCOUNT_PATH="skills/gws-multi-account/SKILL.md"
 GWS_MULTI_ACCOUNT_EXTRA="skills/gws-multi-account/references/auth-login.md:references/auth-login.md hooks/hook.js:hooks/hook.js"
-GWS_MULTI_ACCOUNT_REV="e73dcbb12e581c51a259e0d5bf827b684faf997a"
+GWS_MULTI_ACCOUNT_REV="1f8172789bc91e3f481c72f330d181b852205b05"
 
 # latex-devkit: 自作だが、他の自作 skill のように personal-agent-skills には置かず
 # ツール本体の repo（TMLlaboratory/latex-devkit）に同居させている（2026-08〜。
@@ -121,7 +121,7 @@ GWS_MULTI_ACCOUNT_REV="e73dcbb12e581c51a259e0d5bf827b684faf997a"
 # description に差し替える。
 LATEX_DEVKIT_REPO="TMLlaboratory/latex-devkit"
 LATEX_DEVKIT_PATH="skills/latex-devkit/SKILL.md"
-LATEX_DEVKIT_REV="bef4502552701b64129d48d5175ff6e7840530b5"
+LATEX_DEVKIT_REV="a749683fd4f9fef7dffda772221463321849b720"
 
 # nihongo: 日本語の文章を人が書く文に近づける skill（AnIT012/nihongo、MIT）。
 # upstream は marketplace を配らず、skill 本体が repo 内の nihongo/ にあるため vendor する。
@@ -132,7 +132,7 @@ LATEX_DEVKIT_REV="bef4502552701b64129d48d5175ff6e7840530b5"
 NIHONGO_REPO="AnIT012/nihongo"
 NIHONGO_PATH="nihongo/SKILL.md"
 NIHONGO_EXTRA="nihongo/ALWAYS.md:ALWAYS.md nihongo/references/ai-patterns.md:references/ai-patterns.md nihongo/references/business-email.md:references/business-email.md nihongo/references/conversation.md:references/conversation.md nihongo/references/craft.md:references/craft.md nihongo/references/entry-sheet.md:references/entry-sheet.md nihongo/references/essays-and-promotion.md:references/essays-and-promotion.md nihongo/references/keigo.md:references/keigo.md nihongo/references/make-profile.md:references/make-profile.md nihongo/references/marketing-copy.md:references/marketing-copy.md nihongo/references/media.md:references/media.md nihongo/references/messaging.md:references/messaging.md nihongo/references/notices.md:references/notices.md nihongo/references/orthography.md:references/orthography.md nihongo/references/personal-profile.md:references/personal-profile.md nihongo/references/register.md:references/register.md nihongo/references/review.md:references/review.md nihongo/references/slides-and-documents.md:references/slides-and-documents.md nihongo/references/speech.md:references/speech.md nihongo/references/technical-writing.md:references/technical-writing.md nihongo/references/titles.md:references/titles.md nihongo/references/translation.md:references/translation.md nihongo/references/ui-copy.md:references/ui-copy.md nihongo/scripts/__init__.py:scripts/__init__.py nihongo/scripts/check_meaning.py:scripts/check_meaning.py nihongo/scripts/cli.py:scripts/cli.py nihongo/scripts/inbox.py:scripts/inbox.py nihongo/scripts/revert_broken.py:scripts/revert_broken.py nihongo/scripts/trim_commas.py:scripts/trim_commas.py"
-NIHONGO_REV="f12455390e4dd4c53decd5d12d659aafcdb24dfd"
+NIHONGO_REV="290f2817fb50fd16d98aa7b3c9093a9119a92339"
 
 # tsuzuri: 日本語の文章を、執筆意図と文機能を記録しながら一文ずつ書く skill（MaryCache/tsuzuri）。
 # upstream は marketplace を配らず（plugin 定義が無い）、skill 本体が repo 内の skills/tsuzuri/ にあるため vendor する。
@@ -142,8 +142,8 @@ NIHONGO_REV="f12455390e4dd4c53decd5d12d659aafcdb24dfd"
 # SKILL.md は同梱スクリプトを素の python3 で呼ぶため、tools/agent-switch/runtime-guards/python-guard.sh が uv に渡す。
 TSUZURI_REPO="MaryCache/tsuzuri"
 TSUZURI_PATH="skills/tsuzuri/SKILL.md"
-TSUZURI_EXTRA="skills/tsuzuri/references/checklist.md:references/checklist.md skills/tsuzuri/references/cold-read.md:references/cold-read.md skills/tsuzuri/references/cold-reader-prompt.md:references/cold-reader-prompt.md skills/tsuzuri/references/intent-quality.md:references/intent-quality.md skills/tsuzuri/references/requirements-and-design.md:references/requirements-and-design.md skills/tsuzuri/references/review-load.md:references/review-load.md skills/tsuzuri/references/session-log-prompt.md:references/session-log-prompt.md skills/tsuzuri/references/tag-vocabulary.md:references/tag-vocabulary.md skills/tsuzuri/references/templates/README.md:references/templates/README.md skills/tsuzuri/references/templates/ブログとエッセイ.md:references/templates/ブログとエッセイ.md skills/tsuzuri/references/templates/仕事の報告と提案.md:references/templates/仕事の報告と提案.md skills/tsuzuri/references/words.tsv:references/words.tsv skills/tsuzuri/scripts/tsuzuri.py:scripts/tsuzuri.py"
-TSUZURI_REV="61e346b5d491b6b25b9b4be28f9496fdfc14789a"
+TSUZURI_EXTRA="skills/tsuzuri/references/checklist.md:references/checklist.md skills/tsuzuri/references/cold-read.md:references/cold-read.md skills/tsuzuri/references/cold-reader-prompt.md:references/cold-reader-prompt.md skills/tsuzuri/references/intent-quality.md:references/intent-quality.md skills/tsuzuri/references/read-review.md:references/read-review.md skills/tsuzuri/references/requirements-and-design.md:references/requirements-and-design.md skills/tsuzuri/references/review-load.md:references/review-load.md skills/tsuzuri/references/revise.md:references/revise.md skills/tsuzuri/references/session-log-prompt.md:references/session-log-prompt.md skills/tsuzuri/references/tag-vocabulary.md:references/tag-vocabulary.md skills/tsuzuri/references/templates/README.md:references/templates/README.md skills/tsuzuri/references/templates/ブログとエッセイ.md:references/templates/ブログとエッセイ.md skills/tsuzuri/references/templates/仕事の報告と提案.md:references/templates/仕事の報告と提案.md skills/tsuzuri/references/templates/論文（LaTeX）.md:references/templates/論文（LaTeX）.md skills/tsuzuri/references/words.tsv:references/words.tsv skills/tsuzuri/scripts/tsuzuri.py:scripts/tsuzuri.py"
+TSUZURI_REV="45662f33af171271f8889822a187d7758f8a6438"
 
 # ux-interaction-review / ux-review（NickCrew/claude-cortex、MIT）: アプリの UX review の基準
 # （状態の網羅・操作の作法・ユーザビリティのヒューリスティック・WCAG）。アプリの操作やコードの読みは
