@@ -70,9 +70,7 @@ When a repository's documentation and its existing code disagree, follow the con
 
 ## worktreeでの作業
 
-- 新しいworktreeを作って作業するときは，今のcwdのままパスで触らず，Herdr appにそのworktreeのspaceを作ってagentをそこで動かす．Herdrのfilesはフォーカスしているpaneのcwdを開くので，userはspaceを切り替えて見るファイルツリーを切り替える．
-- worktreeは`~/herdr/workspaces/<repo>/<branch>`に作り，`herdr-app do space.new --folder <worktree> --argv '["claude"]' --task "<作業>" --focus false`で起動する．`--name`は付けない（名前の無いspaceはrepoのspaceの下に並ぶ）．
-- herdr-agent-teamとpstack-hcは，席をworktreeで起動し直す手順を持つので，そちらに従う．
+- hcの端末の中（`HC_TERMINAL_ID`がある）で新しいworktreeを作って作業するときは，skill `herdr-worktree-space`に従い，Herdr appにそのworktreeのspaceを作ってagentをそこで動かす．herdr-agent-teamとpstack-hcのチームは対象外で，それぞれのskillに従う．
 
 ## ツールの入れ方
 
