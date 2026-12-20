@@ -1,12 +1,7 @@
 #!/usr/bin/env bash
 # 外部の公開ソース由来 skill を agents/skills/ に vendor するスクリプト。
-# gist だけでなく通常の GitHub repo 由来も扱うため sync-external-skills.sh という
-# 名前にしている（旧名 sync-gist-skills.sh。2026-08 に repo 由来の比重が増えたため改名）。
 #
-# 扱う2系統:
-#   1. gist 由来（cognitive-rhythm-writing / japanese-tech-writing）
-#      → clone して SKILL.md をコピーする。REV_* で pin。
-#   2. repo 内の SKILL.md 由来（下の sync_repo_file で取るもの）
+# 扱うもの: repo 内の SKILL.md 由来（下の sync_repo_file で取るもの）
 #      → gh api で1ファイルだけ取得し、ローカルのパッチと vendor-* metadata を注入する。
 #        gh skill install は使えない: 発見に `<name>/SKILL.md` のディレクトリ構造を要求し、
 #        リポジトリ直下の裸の SKILL.md を認識しない（`gh skill preview` が
@@ -32,16 +27,8 @@
 #        従来の「basename だけコピー」ではなく `repo相対パス:vendor先相対パス`
 #        の形式でも指定できるよう sync_repo_file を拡張してある。
 #
-# なぜ vendor か: cognitive-rhythm-writing が
-# `../japanese-tech-writing/SKILL.md` を相対参照する依存関係を持つ。
-# Nix (agent-skills-nix 等) で各 skill を個別の derivation として配備すると、
-# シンボリックリンクを辿った後の物理的な `..` が正しい兄弟ディレクトリに
-# 戻らず相対参照が壊れる（実測で確認済み）。git 管理された実ディレクトリを
-# postActivation の _link で1回だけ symlink する方式なら、`..` は正しく
-# git checkout 内の兄弟ディレクトリに戻るため問題が起きない。
-#
 # 更新手順:
-#   1. 下記の REV_* を更新したい gist/commit の最新 hash に書き換える
+#   1. 下記の *_REV を更新したい commit の hash に書き換える
 #   2. ./sync-external-skills.sh を実行
 #   3. git diff で内容を目視確認（外部コンテンツなので必須）
 #   4. commit
@@ -50,12 +37,6 @@
 #   ./sync-external-skills.sh --check
 
 set -euo pipefail
-
-REV_COGNITIVE_RHYTHM="a3b1e26beced71d582e13314fb6f5b179b023c76"
-REV_JAPANESE_TECH_WRITING="8f2d57610a73efc97d743c9b0b0ecb1002e09fa4"
-
-GIST_COGNITIVE_RHYTHM="https://gist.github.com/k16shikano/eb2929f13ed19c97188393d297be8432"
-GIST_JAPANESE_TECH_WRITING="https://gist.github.com/k16shikano/fd287c3133457c4fd8f5601d34aa817d"
 
 # repo 直下 SKILL.md 由来。SKILL.md を最後に変更した commit で pin する
 # （リポジトリの HEAD ではない。活発な repo なので HEAD で pin すると無関係な
@@ -123,17 +104,6 @@ LATEX_DEVKIT_REPO="TMLlaboratory/latex-devkit"
 LATEX_DEVKIT_PATH="skills/latex-devkit/SKILL.md"
 LATEX_DEVKIT_REV="a749683fd4f9fef7dffda772221463321849b720"
 
-# nihongo: 日本語の文章を人が書く文に近づける skill（AnIT012/nihongo、MIT）。
-# upstream は marketplace を配らず、skill 本体が repo 内の nihongo/ にあるため vendor する。
-# SKILL.md が references/ と scripts/ を、ALWAYS.md（常駐用の Lite）とともに相対参照するので、
-# nihongo/ のうち WEB.md（Web 版の設定欄用）と scripts/mcp_server.py（cli.py の mcp サブコマンドだけが読む）を除く 30 ファイルを同じ rev で取る。pin は repo の HEAD（複数ファイルを束ねるため。
-# 理由は gws-multi-account と同じ）。ALWAYS.md は取り込むだけで、CLAUDE.md・AGENTS.md には
-# 追記しない（常駐させるかは別の判断）。
-NIHONGO_REPO="AnIT012/nihongo"
-NIHONGO_PATH="nihongo/SKILL.md"
-NIHONGO_EXTRA="nihongo/ALWAYS.md:ALWAYS.md nihongo/references/ai-patterns.md:references/ai-patterns.md nihongo/references/business-email.md:references/business-email.md nihongo/references/conversation.md:references/conversation.md nihongo/references/craft.md:references/craft.md nihongo/references/entry-sheet.md:references/entry-sheet.md nihongo/references/essays-and-promotion.md:references/essays-and-promotion.md nihongo/references/keigo.md:references/keigo.md nihongo/references/make-profile.md:references/make-profile.md nihongo/references/marketing-copy.md:references/marketing-copy.md nihongo/references/media.md:references/media.md nihongo/references/messaging.md:references/messaging.md nihongo/references/notices.md:references/notices.md nihongo/references/orthography.md:references/orthography.md nihongo/references/personal-profile.md:references/personal-profile.md nihongo/references/register.md:references/register.md nihongo/references/review.md:references/review.md nihongo/references/slides-and-documents.md:references/slides-and-documents.md nihongo/references/speech.md:references/speech.md nihongo/references/technical-writing.md:references/technical-writing.md nihongo/references/titles.md:references/titles.md nihongo/references/translation.md:references/translation.md nihongo/references/ui-copy.md:references/ui-copy.md nihongo/scripts/__init__.py:scripts/__init__.py nihongo/scripts/check_meaning.py:scripts/check_meaning.py nihongo/scripts/cli.py:scripts/cli.py nihongo/scripts/inbox.py:scripts/inbox.py nihongo/scripts/revert_broken.py:scripts/revert_broken.py nihongo/scripts/trim_commas.py:scripts/trim_commas.py"
-NIHONGO_REV="290f2817fb50fd16d98aa7b3c9093a9119a92339"
-
 # tsuzuri: 日本語の文章を、執筆意図と文機能を記録しながら一文ずつ書く skill（MaryCache/tsuzuri）。
 # upstream は marketplace を配らず（plugin 定義が無い）、skill 本体が repo 内の skills/tsuzuri/ にあるため vendor する。
 # SKILL.md が references/ と scripts/tsuzuri.py を相対参照するので、tests/ を除く全ファイルを同じ rev で取る。
@@ -166,34 +136,7 @@ if [ "${1:-}" = "--check" ]; then
   check_mode=1
 fi
 
-sync_one() {
-  local name="$1" url="$2" rev="$3"
-  local clone_dir="$WORK/$name"
-
-  git clone -q "$url" "$clone_dir"
-
-  if [ "$check_mode" -eq 1 ]; then
-    local head
-    head="$(git -C "$clone_dir" rev-parse HEAD)"
-    if [ "$head" = "$rev" ]; then
-      echo "$name: up to date (pinned $rev)"
-    else
-      local behind
-      behind="$(git -C "$clone_dir" rev-list --count "$rev..$head" 2>/dev/null || echo "?")"
-      echo "$name: $behind new commit(s) since pinned $rev (HEAD=$head)"
-    fi
-    return
-  fi
-
-  git -C "$clone_dir" checkout -q "$rev"
-  # 変数が空でも rm -rf / にならないよう :? で防御する
-  rm -rf "${DEST:?}/${name:?}"
-  mkdir -p "$DEST/$name"
-  cp "$clone_dir/SKILL.md" "$DEST/$name/SKILL.md"
-  echo "synced $name @ $rev -> $DEST/$name/SKILL.md"
-}
-
-# repo 直下の1ファイルを vendor する。gist と違い、ローカルで意図的に持つ差分
+# repo 直下の1ファイルを vendor する。ローカルで意図的に持つ差分
 # （allowed-tools と、必要な skill だけ description）をここでパッチとして再適用し、
 # 更新検知用の vendor-* metadata を注入する。手で編集しないこと（次回 sync で上書きされる）。
 # $5 = allowed-tools の値。省略・空文字なら付けない（Bash等のツール呼び出しを
@@ -337,8 +280,6 @@ sync_repo_file() {
   echo "synced $name @ $rev -> $dest"
 }
 
-sync_one "cognitive-rhythm-writing" "$GIST_COGNITIVE_RHYTHM" "$REV_COGNITIVE_RHYTHM"
-sync_one "japanese-tech-writing" "$GIST_JAPANESE_TECH_WRITING" "$REV_JAPANESE_TECH_WRITING"
 sync_repo_file "writing-quotation" "$WRITING_QUOTATION_REPO" "$WRITING_QUOTATION_PATH" "$WRITING_QUOTATION_REV"
 sync_repo_file "grilling" "$GRILLING_REPO" "$GRILLING_PATH" "$GRILLING_REV"
 sync_repo_file "domain-modeling" "$DOMAIN_MODELING_REPO" "$DOMAIN_MODELING_PATH" "$DOMAIN_MODELING_REV" \
@@ -350,8 +291,6 @@ sync_repo_file "gws-multi-account" "$GWS_MULTI_ACCOUNT_REPO" "$GWS_MULTI_ACCOUNT
 sync_repo_file "latex-devkit" "$LATEX_DEVKIT_REPO" "$LATEX_DEVKIT_PATH" "$LATEX_DEVKIT_REV" \
   "Bash(make:*), Bash(docker:*)" \
   'description: latex-devkit を使って LaTeX を Docker でビルドする操作スキル。「PDFをビルドして」「latexでコンパイルして」「ビルドして」などの表現がトリガー。外部リポジトリの papers/ 以下のプロジェクトのビルドにも対応。※既存 LaTeX プロジェクトのビルド専用。サーベイ論文の執筆工程一式（文献収集〜章ドラフト〜PDF 化）は tmllab-academic-survey-paper が担当。'
-sync_repo_file "nihongo" "$NIHONGO_REPO" "$NIHONGO_PATH" "$NIHONGO_REV" \
-  "" "" "" "$NIHONGO_EXTRA"
 sync_repo_file "tsuzuri" "$TSUZURI_REPO" "$TSUZURI_PATH" "$TSUZURI_REV" \
   "" "" "" "$TSUZURI_EXTRA"
 sync_repo_file "ux-interaction-review" "$UX_INTERACTION_REVIEW_REPO" "$UX_INTERACTION_REVIEW_PATH" \
@@ -402,23 +341,9 @@ patch_delete_line() {
   PRE="$prefix" perl -ni -e 'print unless index($_, $ENV{PRE}) == 0' "$f"
 }
 patch_text_fixes() {
-  # 例外は 4 つ、拍の点検は手順4 なのに、本文の参照が古い番号のまま。
-  patch_replace cognitive-rhythm-writing SKILL.md "例外1〜3のどれかの形に収まらない限り" "例外1〜4のどれかの形に収まらない限り"
-  patch_replace cognitive-rhythm-writing SKILL.md "文書側は、例外3形に該当しない限り" "文書側は、例外1〜4の形に該当しない限り"
-  patch_replace cognitive-rhythm-writing SKILL.md "文の拍がない。点検手順3を適用する。" "文の拍がない。点検手順4を適用する。"
-  # 良い例の「本章では〜を扱う」は、同じ節が使わない表現に挙げた形である。
-  patch_replace japanese-tech-writing SKILL.md "悪い例：「本章では、〇〇の理論を正面から扱う」「この前提を" "悪い例：「この前提を"
-  patch_replace japanese-tech-writing SKILL.md "良い例：「本章では、〇〇の理論を扱う」「ここで" "良い例：「ここで"
   # design-journey-review は vendor していない。
   patch_replace ux-review SKILL.md ' (use `design-journey-review`)' ""
   patch_replace ux-interaction-review SKILL.md ' Use `design-journey-review` for those.' ""
-  # 文の数の上限は、読み手に必要な前提や確認まで削らせる。
-  patch_replace nihongo SKILL.md "成果物の外に添える補足は1〜2文まで。" \
-    "成果物の外に添える補足は、前提や確認したい点など、読み手が成果物を使うのに必要なことだけにする。"
-  # 表現の学習はその場で profile.md に書かせない。会話の記録から style-digest が拾う（experience の capture-via-transcript）。
-  patch_delete_line nihongo SKILL.md "- **透明な1行学習（黙って書かない）**："
-  patch_replace nihongo SKILL.md "自分の文を貼って「私の書き方を覚えて」と頼まれた時にも使う。" ""
-  patch_replace nihongo SKILL.md "- 書き方メモの作成・プリセット・透明な1行学習 →" "- 書き方メモの作成・プリセット →"
   # 呼び出し元として名指す survey・ja-explainer は、この環境に無い。
   patch_replace writing-quotation SKILL.md " Other sourced-writing skills (survey, ja-explainer, ...) reference this skill." ""
   patch_replace writing-quotation SKILL.md ' Other skills that produce sourced deliverables (`survey`, `ja-explainer`, and similar) reference this one.' ""
@@ -446,7 +371,7 @@ ja_punct() {
 }
 punct_japanese_skills() {
   local d f
-  for d in cognitive-rhythm-writing japanese-tech-writing latex-devkit nihongo tsuzuri; do
+  for d in latex-devkit tsuzuri; do
     while IFS= read -r -d '' f; do ja_punct "$f"; done < <(find "$DEST/$d" -name '*.md' -not -path '*/scripts/*' -print0)
   done
 }
