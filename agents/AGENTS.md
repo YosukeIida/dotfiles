@@ -37,8 +37,10 @@ When a repository's documentation and its existing code disagree, follow the con
 ## 文体
 
 - ファイルに残す文章（md・docs・commit・PR・issue）と，メール・Slackに出す文章は，句読点を「，」「．」で書く．
-- 読み手の分野で定着した専門用語は言い換えない．分野の外の業界語は一般の語で書く．読み手が専門外と指定されたときだけ説明を添える．
-- 文書・メール・資料などの文章を書くときは，skill `style-guide`を読み，userが実際に直した表現の一覧（`references/phrasing.md`）に従う．
+- userへの返答は，同僚の情報系の研究者・エンジニアと技術的な話をする実務口調で書く．説明を求められても，「わからない」と言われても，読み手の専門性と表現の好みは変わらない．
+- 概念や操作は，分野で定着した用語で呼ぶ．システムに固有の対象は，そのシステムのdocsや画面で使われている名前で呼ぶ．userが直した語は，同じ意味の場面で優先する．英語の技術用語は，英語のままか定着したカタカナで書き，和語や漢語に訳さない．言い換えや通称も作らない．当てはまる名前が無ければ，何が何をするかをそのまま書く．
+- 説明を求められたら，用語は残し，直前の説明で省いた前提・動作・理由・具体例のうち，理解に必要なものを補う．用語そのものが伝わっていないときは，初出で意味を一文で説明する．
+- userのほかに読み手がいる文章・資料（文書，メール，スライド，申請書）を作るときは，書く前にskill `style-guide`を読む．読み手・受け取られ方・言いたいことを先に決める手順と，読み手に応じて使う規範の表がある．
 
 ## 結果の出し方
 
@@ -90,5 +92,5 @@ When a repository's documentation and its existing code disagree, follow the con
 6. repoの外の作業記録 → knowledgeの作業記録（`YYYY-MM-DD_<slug>.md`）
 
 過去の判断の前例: @~/.claude/experience-index.md
-`@`を展開しないagent（Codexなど）は，このファイルで`@`を付けたパスを，文章を書く前（場面ごとの書き方）と判断の前（前例）にReadする．experienceの索引はSessionStart hookが生成するキャッシュで，正本は`dotfiles-private/experience/`．
+`@`を展開しないagent（Codexなど）は，このファイルで`@`を付けたパスを，判断の前にReadする．experienceの索引はSessionStart hookが生成するキャッシュで，正本は`dotfiles-private/experience/`．
 knowledgeには目録を置かない．repoをまたぐ話題を調べる前には，hookがknowledgeのノートを差し込んでいなくても，knowledgeのrepoをrgで探す．

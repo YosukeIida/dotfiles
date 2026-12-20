@@ -4,6 +4,7 @@
 # （phrasing.md: ジャンルをまたぐ規則、email.md・slides.md・grant.md: そのジャンルに限る規則）。commit はしない。
 # 未 commit の行が、user がまだ確かめていない分になる。
 # 処理した行は $STATE/cursor.tsv、トークンと時間は $STATE/log.tsv に残す。
+# 既存の規則や常駐指示の「文体」の節があるのに同じ直しを受けた箇所は、$STATE/recurrence.tsv に残す。
 #
 # 使い方: style-digest.sh <transcript.jsonl> [--dry-run]
 #   --dry-run: claude に渡す抜き書きを $STATE/dry-run.txt に書き出すだけで、claude は呼ばない
@@ -13,6 +14,7 @@ G="${STYLE_GUIDE_DIR:-$HOME/.claude/skills/style-guide}"
 REFS="$G/references"
 TARGETS="phrasing email slides grant"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/style-digest"
+RESIDENT="${STYLE_DIGEST_RESIDENT:-$HOME/.claude/CLAUDE.md}"
 MODEL="${STYLE_DIGEST_MODEL:-sonnet}"
 # 直前の返答と user の発言を、それぞれ何文字まで渡すか。返答は末尾を残す（直されるのは最後の文面が多い）
 TRUNC="${STYLE_DIGEST_TRUNC:-3000}"
@@ -73,10 +75,20 @@ user が agent の文章の表現・言い回し・用語・文体・構成を�
 - [slides]: スライド・ゼミ資料に限る書き方
 - [grant]: 研究費・起業支援などの申請書に限る書き方
 
+これとは別に、規則があるのに守られなかった直しを 1 件 1 行で出力する。対象は、下の既存の規則と同じ直しと、下の常駐の規則に当たる直しである。常駐の規則に当たる直しが既存の規則に無い書き方なら、上の形の行も出力する。
+[再発] 〔守られなかった規則〕 直される前の言い方 → 直した後の言い方 〔transcript:SID8#L<根拠にした @@ の行番号>〕
+〔守られなかった規則〕には、既存の規則ならその行の末尾の出典（〔transcript:…〕）を、常駐の規則なら〔常駐〕を書く。
+
+常駐の規則:
+RESIDENT_RULES
+
 既存の規則（置き場ごと）:
 EOF
 )
 prompt="${prompt//SID8/${sid:0:8}}"
+resident=$(awk '/^## 文体/{f=1;next} /^## /{f=0} f' "$RESIDENT")
+[ -n "$resident" ] || { echo "常駐の「文体」の節が見つからない: $RESIDENT" >&2; exit 1; }
+prompt="${prompt//RESIDENT_RULES/"$resident"}"
 for t in $TARGETS; do prompt+=$'\n\n'"## [$t]"$'\n'"$(cat "$REFS/$t.md")"; done
 
 t0=$(date +%s)
@@ -95,9 +107,11 @@ for t in $TARGETS; do
   printf '%s\n' "$added" >> "$REFS/$t.md"
   n=$((n + $(printf '%s\n' "$added" | grep -c .)))
 done
+recurred=$(printf '%s\n' "$result" | grep -E '^\[再発\] 〔.+〕 .+〔transcript:.+〕$' | sed 's/^\[再発\] //' || true)
+[ -z "$recurred" ] || printf '%s\n' "$recurred" | sed "s/^/$(date +%Y-%m-%d)	/" >> "$STATE/recurrence.tsv"
 printf '%s\t%s\tL%s-L%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%Y-%m-%dT%H:%M)" "$sid" "$((start + 1))" "$total" \
   "${#excerpt}" \
   "$(echo "$out" | jq -r '[.usage.input_tokens, .usage.cache_creation_input_tokens, .usage.cache_read_input_tokens]|map(.//0)|add')" \
   "$(echo "$out" | jq -r '.usage.output_tokens // 0')" "$(echo "$out" | jq -r '.total_cost_usd // 0')" "$secs" >> "$STATE/log.tsv"
 advance
-echo "$sid: ${n} 件を追記"
+echo "$sid: ${n} 件を追記，再発 $(printf '%s' "$recurred" | grep -c . || true) 件"
