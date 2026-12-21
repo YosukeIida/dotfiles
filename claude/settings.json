@@ -138,7 +138,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|Read|Edit|Write|Grep|Glob",
+        "matcher": "Bash|Edit|Write|NotebookEdit|mcp__.*",
         "hooks": [
           {
             "type": "command",

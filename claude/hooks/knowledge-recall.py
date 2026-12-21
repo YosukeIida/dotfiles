@@ -3,8 +3,9 @@
 # ///
 """作業中の場面から、experience の判断の記録と knowledge の概念ノートを引いて agent の文脈に差し込む hook（Claude Code・Codex・opencode 共通）。
 
-experience は、レコードの when-words（発言の語）・when-paths（パスの glob）・when-commands（コマンドとツールの名前の先頭）に一致したものを 1 回に 1 件差し込む。
-knowledge は語の重なりで探す。UserPromptSubmit は送った文、PostToolUse は触ったパス、PostToolUseFailure はパス・コマンド・エラーの行から探す。
+experience は、レコードの when-words（user の発言の語）・when-paths（書き込んだファイルのパスの glob）・when-commands（コマンドとツールの名前の先頭）に一致したものを 1 回に 1 件差し込む。
+knowledge は語の重なりで探し、題とパスだけを差し込む。UserPromptSubmit は user の発言、PostToolUseFailure はパス・コマンド・エラーの行から探す。成功した道具では探さない。
+user 以外から届いた発言（ほかのセッションの連絡・作業の完了の通知・要約からの再開文など）では、どちらも差し込まない。
 どちらも、同じセッションで差し込んだものは繰り返さない。SessionStart（compact）でその記録を消し、要約で落ちたものをまた差し込めるようにする。
 agent に「探すかどうか」を判断させると探さない（knowledge の agent-index-always-loaded.md）ので、毎回こちらで探す。
 """
@@ -30,6 +31,7 @@ STATE = Path(os.environ.get("KNOWLEDGE_RECALL_STATE", Path.home() / ".local/stat
 BUDGET = 2000
 TOP = 2
 MIN_SCORE = 2.5
+FAILURE_MIN_SCORE = 16
 QUERY_MAX = 4000
 
 TERM = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.\-]{2,}|[ァ-ヴー]{3,}|[一-龥々]{2,}")
@@ -54,6 +56,10 @@ claude codex agent agents github.com
 """.split())
 DATE_LIKE = re.compile(r"\d[\d-]*")
 PATH_KEYS = ("file_path", "path", "notebook_path", "url")
+WRITE_TOOLS = ("Edit", "Write", "NotebookEdit", "apply_patch")
+PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$", re.M)
+NOT_USER = re.compile(r"\s*(?:<(?:pasted_content|system-reminder)[^>]*>\s*)?(?:<hc[ >]|<task-notification>|<agent-message|\[SYSTEM NOTIFICATION"
+                      r"|Another Claude session sent a message|This session is being continued from a previous|Base directory for this skill:)")
 SHELL_SPLIT = re.compile(r"&&|\|\||[;|\n]")
 ENV_ASSIGN = re.compile(r"^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+")
 FIELD = re.compile(r"^\*\*(判断|Why|前提|確度)\*\*")
@@ -77,15 +83,13 @@ def frontmatter(text):
 def load_notes():
     notes = []
     for path in sorted(KNOWLEDGE.glob("[a-z]*.md")):
-        fields, body = frontmatter(path.read_text())
+        fields, _ = frontmatter(path.read_text())
         if fields.get("type") != "Concept" or fields.get("status") == "deprecated":
             continue
-        premise = next((l for l in body.splitlines() if l.startswith("前提")), "")
         keys = " ".join([fields.get("title", ""), fields.get("description", ""), fields.get("aliases", ""),
                          path.stem.replace("-", " ")])
         terms = {t.lower() for t in TERM.findall(keys)}
-        notes.append({"slug": path.stem, "path": str(path), "title": fields.get("title", path.stem),
-                      "description": fields.get("description", ""), "premise": premise, "terms": terms})
+        notes.append({"slug": path.stem, "path": str(path), "title": fields.get("title", path.stem), "terms": terms})
     return notes
 
 
@@ -95,9 +99,8 @@ def event_paths(event):
         return []
     cwd = event.get("cwd") or os.getcwd()
     paths = [str(tool_input[k]) for k in PATH_KEYS if tool_input.get(k)]
-    # コマンドの中のパスは，/ を含む語と，cwd からの相対で実在するファイル（head AGENTS.md，Codex の apply_patch の見出し）を拾う．
-    tokens = [t.strip("'\"") for t in re.split(r"[\s;&|<>()]+", str(tool_input.get("command", "")))]
-    paths += [t for t in tokens if "/" in t or (t and os.path.isfile(os.path.join(cwd, t)))]
+    if event.get("tool_name") == "apply_patch":
+        paths += PATCH_FILE.findall(str(tool_input.get("command", "")))
     home = str(Path.home())
     out = []
     for p in paths:
@@ -116,16 +119,13 @@ def query_text(event):
     name = event.get("hook_event_name", "")
     if name == "UserPromptSubmit":
         return event.get("prompt", "")
-    # 成功した道具の入力（heredoc のスクリプト・検索の語）や出力で探すと、その中の語に引きずられる。
-    # 成功した操作はパスだけ、失敗した操作はコマンドとエラーの行も使う。
-    parts = event_paths(event)
-    if name == "PostToolUseFailure":
-        parts += command_segments(event)
-        parts += [l for l in str(event.get("error", "")).splitlines() if ERROR_LINE.search(l)][:20]
-    return "\n".join(parts)
+    if name != "PostToolUseFailure":
+        return ""
+    errors = [l for l in str(event.get("error", "")).splitlines() if ERROR_LINE.search(l)][:20]
+    return "\n".join(event_paths(event) + command_segments(event) + errors)
 
 
-def rank(notes, query, stop=frozenset()):
+def rank(notes, query, stop=frozenset(), min_score=MIN_SCORE):
     q = query.replace(str(Path.home()), "~")
     for pattern, repl in PATH_NOISE:
         q = pattern.sub(repl, q)
@@ -138,7 +138,7 @@ def rank(notes, query, stop=frozenset()):
     for n in notes:
         hits = [t for t in n["terms"] if t not in stop and not (stop and DATE_LIKE.fullmatch(t)) and contains(q, t)]
         score = sum(math.log(len(notes) / df[t]) for t in hits)
-        if score >= MIN_SCORE and len(hits) >= 2:
+        if score >= min_score and len(hits) >= 2:
             scored.append((score, n, hits))
     scored.sort(key=lambda s: -s[0])
     return [s for s in scored[:TOP] if s[0] >= scored[0][0] * RELATIVE]
@@ -154,7 +154,7 @@ def contains(q, term):
 def render(picked, budget=BUDGET):
     out, slugs, used = [], [], 0
     for _, n, _ in picked:
-        block = f"- {n['title']}\n  {n['description']}\n  {n['premise']}\n  本文: {n['path']}"
+        block = f"- {n['title']}（{n['path']}）"
         if used + len(block) > budget:
             break
         out.append(block)
@@ -162,8 +162,8 @@ def render(picked, budget=BUDGET):
         used += len(block)
     if not out:
         return "", []
-    return ("knowledge（repo をまたぐ理解のノート）から、いまの作業に関係しそうなものを自動で差し込んだ。"
-            "当てはまるときは本文を読んでから判断する。当てはまらなければ無視してよい。\n" + "\n".join(out)), slugs
+    return ("knowledge（repo をまたぐ理解のノート）の題から、語が重なるものを自動で並べた。"
+            "題が今の作業の対象と一致するときだけ本文を読む。\n" + "\n".join(out)), slugs
 
 
 def repo_root(cwd):
@@ -227,7 +227,7 @@ def record_hits(r, event):
         q = event.get("prompt", "").lower()
         return [("words", w) for w in r["words"] if contains(q, w.lower())]
     hits = []
-    paths = event_paths(event)
+    paths = event_paths(event) if event.get("tool_name") in WRITE_TOOLS else []
     home = str(Path.home())
     for g in r["paths"]:
         if any(fnmatch.fnmatchcase(p, g) or fnmatch.fnmatchcase(p.replace("~", home, 1), g) for p in paths):
@@ -277,6 +277,8 @@ def main():
     if name == "SessionStart":
         seen_file.unlink(missing_ok=True)
         return
+    if name == "UserPromptSubmit" and NOT_USER.match(event.get("prompt", "")):
+        return
     seen = set(json.loads(seen_file.read_text())) if seen_file.exists() else set()
 
     exp_scored, exp_picked, exp_context = [], None, ""
@@ -286,7 +288,8 @@ def main():
             exp_context = render_record(exp_picked[1], BUDGET)
 
     query = query_text(event)
-    candidates = rank(load_notes(), query, frozenset() if name == "UserPromptSubmit" else TOOL_STOP) if query.strip() else []
+    limits = {} if name == "UserPromptSubmit" else {"stop": TOOL_STOP, "min_score": FAILURE_MIN_SCORE}
+    candidates = rank(load_notes(), query, **limits) if query.strip() else []
     picked = [c for c in candidates if c[1]["slug"] not in seen]
     kn_context, injected = render(picked, BUDGET - len(exp_context))
 

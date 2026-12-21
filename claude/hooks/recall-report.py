@@ -13,6 +13,7 @@ import argparse
 import collections
 import datetime as dt
 import glob
+import hashlib
 import json
 import os
 import random
@@ -48,6 +49,11 @@ def trigger(events, ts, kind):
     return before[-1][2][:1500] if before else ""
 
 
+def prompt_of(events, query):
+    return next((e[2][:1500] for e in events if e[1] == "prompt"
+                 and any(hashlib.sha256(t.encode()).hexdigest()[:12] == query for t in (e[2], e[2].strip()))), "")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", required=True, help="YYYY-MM-DD（この日の 0 時以降の記録を数える）")
@@ -74,17 +80,17 @@ def main():
         with open(a.out, "w") as w:
             for r in random.Random(0).sample(exp, min(a.sample, len(exp))):
                 ev = cache.setdefault(r["session"], transcript_events(r["session"]))
-                kind = "prompt" if r["event"] == "UserPromptSubmit" else "tool"
+                text = prompt_of(ev, r["query"]) if r["event"] == "UserPromptSubmit" else trigger(ev, r["ts"], "tool")
                 hits = next((c[2] for c in r["experience"]["candidates"] if c[0] == r["experience"]["injected"][0]), [])
                 w.write(json.dumps({"ts": r["ts"], "session": r["session"], "event": r["event"], "record": r["experience"]["injected"][0],
-                                    "hits": hits, "trigger": trigger(ev, r["ts"], kind)}, ensure_ascii=False) + "\n")
+                                    "hits": hits, "trigger": text}, ensure_ascii=False) + "\n")
         print(f"標本 {min(a.sample, len(exp))} 件を {a.out} に書いた")
     if a.misses and a.misses_out:
         quiet = [r for r in rows if r["event"] == "UserPromptSubmit" and not (r.get("experience") or {}).get("injected")]
         n = 0
         with open(a.misses_out, "w") as w:
             for r in random.Random(0).sample(quiet, len(quiet)):
-                prompt = trigger(transcript_events(r["session"]), r["ts"], "prompt")
+                prompt = prompt_of(transcript_events(r["session"]), r["query"])
                 if not prompt.strip() or prompt.lstrip().startswith("<"):
                     continue
                 w.write(json.dumps({"ts": r["ts"], "session": r["session"], "prompt": prompt}, ensure_ascii=False) + "\n")

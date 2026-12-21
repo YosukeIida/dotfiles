@@ -38,11 +38,11 @@ def prompt(text, session="s"):
     return {"hook_event_name": "UserPromptSubmit", "session_id": session, "prompt": text}
 
 
-def test_prompt_pulls_matching_concept_with_premise_and_path(tmp_path):
+def test_prompt_lists_matching_concept_by_title_and_path(tmp_path):
     knowledge(tmp_path)
     ctx = run(tmp_path, prompt("omlx が 409 を返す"))
     assert "omlx は読み込みの失敗を覚えて 409 を返す" in ctx
-    assert "前提: omlx-load-failure の前提" in ctx
+    assert "brew services restart" not in ctx and "前提" not in ctx
     assert str(tmp_path / "k" / "omlx-load-failure.md") in ctx
     assert "古い挙動" not in ctx and "docker" not in ctx
 
@@ -57,12 +57,15 @@ def test_ascii_terms_do_not_match_inside_words(tmp_path):
     assert run(tmp_path, prompt("composed volumes")) == ""
 
 
-def test_home_and_repo_root_in_paths_do_not_match(tmp_path):
+def test_messages_not_typed_by_the_user_inject_nothing(tmp_path):
     knowledge(tmp_path)
-    note(tmp_path / "k", "owner-profile", "YosukeIida の workspace の置き場", "github.com の owner")
-    cmd = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Bash",
-           "tool_input": {"command": f"ls {Path.home()}/workspace/github.com/YosukeIida/dotfiles"}}
-    assert run(tmp_path, cmd) == ""
+    record(tmp_path / "e" / "global", "omlx-rule", "when-words: 'omlx'\n")
+    for head in ('<hc from="t1 orchestrator">', '<pasted_content id="9f">\n<hc from="t1">', "<hc>", "<task-notification>\n",
+                 "Another Claude session sent a message:\n<agent-message from=\"a\">", "<system-reminder>\nAnother Claude session sent a message",
+                 "This session is being continued from a previous conversation", "Base directory for this skill: /x\n"):
+        assert run(tmp_path, prompt(head + " omlx が 409 を返す")) == "", head
+    for head in ("", "[Slack: Yosuke]\n", '<pasted_content id="9f">\n'):
+        assert "- omlx-rule" in run(tmp_path, prompt(head + "omlx が 409 を返す", session="u" + str(len(head)))), head
 
 
 def test_frontmatter_aliases_are_search_keys(tmp_path):
@@ -78,35 +81,26 @@ def test_same_note_is_not_repeated_until_compaction(tmp_path):
     assert run(tmp_path, prompt("omlx が 409")) != ""
 
 
-def test_tool_failure_uses_command_and_error_lines_only(tmp_path):
+def failure(command, error, session="s"):
+    return {"hook_event_name": "PostToolUseFailure", "session_id": session, "tool_name": "Bash",
+            "tool_input": {"command": command}, "error": error}
+
+
+def test_tool_failure_needs_a_strong_overlap(tmp_path):
     knowledge(tmp_path)
-    failed = {"hook_event_name": "PostToolUseFailure", "session_id": "s", "tool_name": "Bash",
-              "tool_input": {"command": "docker compose down -v"}, "error": "Error: volume in use"}
-    assert "docker compose" in run(tmp_path, failed)
-    read = {"hook_event_name": "PostToolUse", "session_id": "t", "tool_name": "Read",
-            "tool_input": {"file_path": "/x/a.txt"}, "tool_response": "Error: docker compose worktree volume"}
-    assert run(tmp_path, read) == ""
+    note(tmp_path / "k", "openpyxl-read-only", "openpyxl の read_only では iter_rows の value が None になる", "xlsx の落とし穴")
+    note(tmp_path / "k", "home-owner", "YosukeIida の workspace の置き場", "github.com の owner")
+    strong = failure("uv run x.py", "Error: openpyxl read_only iter_rows value None xlsx")
+    assert "openpyxl の read_only" in run(tmp_path, strong)
+    assert run(tmp_path, failure("docker compose down -v", "Error: in use", "t")) == ""
+    assert run(tmp_path, failure(f"ls {Path.home()}/workspace/github.com/YosukeIida/dotfiles", "Error: x", "u")) == ""
 
 
-def test_successful_tool_use_searches_paths_not_command_text(tmp_path):
+def test_successful_tool_use_never_searches_knowledge(tmp_path):
     knowledge(tmp_path)
-    script = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Bash",
-              "tool_input": {"command": "python3 - <<'EOF'\nprint('docker compose volume worktree')\nEOF"}}
-    assert run(tmp_path, script) == ""
-    edit = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Edit",
-            "tool_input": {"file_path": "/srv/app/docker-compose-volumes/worktree.yml"}}
-    assert "docker compose" in run(tmp_path, edit)
-
-
-def test_scratchpad_and_herdr_worktree_prefixes_do_not_match(tmp_path):
-    knowledge(tmp_path)
-    note(tmp_path / "k", "herdr-scratchpad", "herdr の workspaces と scratchpad の置き場", "experience-recall の単位")
-    read = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Read",
-            "tool_input": {"file_path": f"{Path.home()}/herdr/workspaces/dotfiles/experience-recall/a.txt"}}
-    assert run(tmp_path, read) == ""
-    scratch = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Read",
-               "tool_input": {"file_path": "/private/tmp/claude-501/-Users-o-herdr-workspaces/0a1b/scratchpad/a.txt"}}
-    assert run(tmp_path, scratch) == ""
+    for tool, tool_input in (("Edit", {"file_path": "/srv/docker-compose-volumes/worktree.yml"}),
+                             ("Bash", {"command": "cat /srv/docker-compose-volumes/worktree.yml"})):
+        assert run(tmp_path, {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": tool, "tool_input": tool_input}) == ""
 
 
 def record(dir, name, when="", why="前の判断で決めた", premise="今の構成", decision=None):
@@ -211,12 +205,13 @@ def test_experience_and_knowledge_share_one_output(tmp_path):
     assert ctx.index("- omlx-rule") < ctx.index("omlx は読み込みの失敗を覚えて 409 を返す")
 
 
-def test_relative_file_named_in_a_command_counts_as_a_path(tmp_path):
+def test_paths_count_only_when_a_file_is_written(tmp_path):
     knowledge(tmp_path)
     record(tmp_path / "e" / "global", "agents-md", "when-paths: '*/AGENTS.md'\n")
-    (tmp_path / "AGENTS.md").write_text("x")
-    head = {"hook_event_name": "PostToolUse", "session_id": "s", "tool_name": "Bash", "tool_input": {"command": "head -3 AGENTS.md"}}
-    assert "- agents-md" in run(tmp_path, head)
-    missing = {"hook_event_name": "PostToolUse", "session_id": "t", "tool_name": "Bash", "tool_input": {"command": "echo AGENTS.md > /dev/null"}}
-    (tmp_path / "AGENTS.md").unlink()
-    assert run(tmp_path, missing) == ""
+    use = lambda tool, tool_input, session: run(tmp_path, {"hook_event_name": "PostToolUse", "session_id": session, "tool_name": tool, "tool_input": tool_input})
+    assert use("Read", {"file_path": "/x/AGENTS.md"}, "a") == ""
+    assert use("Bash", {"command": "cat /x/AGENTS.md"}, "a") == ""
+    assert "- agents-md" in use("Edit", {"file_path": "/x/AGENTS.md"}, "a")
+    patch = "*** Begin Patch\n*** Update File: {}\n@@\n+/x/AGENTS.md\n*** End Patch"
+    assert use("apply_patch", {"command": patch.format("README.md")}, "b") == ""
+    assert "- agents-md" in use("apply_patch", {"command": patch.format("AGENTS.md")}, "b")
