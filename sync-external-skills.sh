@@ -78,7 +78,7 @@ GRILL_WITH_DOCS_REV="447ca70872026d5b79d6073a546dac082117fed7"
 GWS_MULTI_ACCOUNT_REPO="devxoul/gws-multi-account"
 GWS_MULTI_ACCOUNT_PATH="skills/gws-multi-account/SKILL.md"
 GWS_MULTI_ACCOUNT_EXTRA="skills/gws-multi-account/references/auth-login.md:references/auth-login.md hooks/hook.js:hooks/hook.js"
-GWS_MULTI_ACCOUNT_REV="1f8172789bc91e3f481c72f330d181b852205b05"
+GWS_MULTI_ACCOUNT_REV="70799fd7274ec9d47fced4799f416dd7d2d67a00"
 
 # latex-devkit: 自作だが、他の自作 skill のように personal-agent-skills には置かず
 # ツール本体の repo（TMLlaboratory/latex-devkit）に同居させている（2026-08〜。

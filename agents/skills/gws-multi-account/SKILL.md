@@ -4,7 +4,7 @@ description: 'Run the gws CLI (Google Workspace CLI) against multiple accounts s
 metadata:
     vendor-repo: devxoul/gws-multi-account
     vendor-path: skills/gws-multi-account/SKILL.md
-    vendor-commit: 1f8172789bc91e3f481c72f330d181b852205b05
+    vendor-commit: 70799fd7274ec9d47fced4799f416dd7d2d67a00
     vendor-extra-paths: skills/gws-multi-account/references/auth-login.md hooks/hook.js
 ---
 
@@ -18,6 +18,8 @@ The [gws CLI](https://github.com/googleworkspace/cli) ships with a single-config
 `gws` v0.4.2+ uses `~/.config/gws` on **all platforms** (macOS, Linux, Windows) — on Windows this resolves to `%USERPROFILE%\.config\gws` (e.g., `C:\Users\alice\.config\gws`). If you're on a pre-v0.4.2 install and your data is still under `%APPDATA%\gws`, migrate it or let `gws` continue using the legacy path (it auto-detects).
 
 Every `gws` invocation **must** set `GOOGLE_WORKSPACE_CLI_CONFIG_DIR` to the per-account directory explicitly. There is no implicit default — pick an account every time.
+
+> **TypeClaw container.** When `/agent/workspace/.config/gws/` exists, you are in a TypeClaw agent container and accounts live there (the runtime's `GWS_CONFIG_HOME`), not in `~/.config/gws/`: `$HOME` in agent bash is a per-session scratch directory with no accounts in it. Read `/agent/workspace/.config/gws/accounts.json` and use `GOOGLE_WORKSPACE_CLI_CONFIG_DIR="/agent/workspace/.config/gws/<email>"` wherever this skill or its references say `~/.config/gws` or `$HOME/.config/gws`. The hook blocks `$HOME/.config/gws` values there. Everywhere else, keep the `~/.config/gws` default.
 
 > **Shell syntax note.** Examples below use POSIX shell (bash/zsh) — they work on macOS, Linux, and in any POSIX-compatible shell on Windows (Git Bash, WSL). For PowerShell and cmd.exe, see the [Selecting an account](#selecting-an-account) section for syntax equivalents.
 
