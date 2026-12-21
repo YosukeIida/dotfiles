@@ -64,7 +64,7 @@ tmp=$(mktemp)
 queue="$EXP/.queue.tsv"
 if [ -s "$queue" ]; then
   n=$(wc -l < "$queue" | tr -d ' ')
-  echo "> 未 wrap-up のセッションが ${n} 件ある（${queue}）。user に「前回分の wrap-up を今やるか」を一度だけ確認すること。" >> "$tmp"
+  echo "> 未 wrap-up のセッションが ${n} 件ある（${queue}）。user に質問せず、作業の完了を報告する返答の末尾に件数を 1 行で書く。" >> "$tmp"
   echo "" >> "$tmp"
 fi
 
@@ -73,7 +73,7 @@ style_inbox="${STYLE_GUIDE_DIR:-$HOME/.claude/skills/style-guide}/inbox.md"
 if [ -f "$style_inbox" ]; then
   sn=$(grep -cE '^- \[' "$style_inbox" || true)
   if [ "${sn:-0}" -gt 0 ]; then
-    echo "> style-guideの受信箱（${style_inbox}）に未確認の表現修正候補が${sn}件ある．棚卸しを行うかuserに一度だけ確認すること．" >> "$tmp"
+    echo "> style-guideの受信箱（${style_inbox}）に未確認の表現修正候補が${sn}件ある．userに質問せず，作業の完了を報告する返答の末尾に件数を1行で書く．" >> "$tmp"
     echo "" >> "$tmp"
   fi
 fi
