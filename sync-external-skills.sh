@@ -6,20 +6,14 @@
 #        gh skill install は使えない: 発見に `<name>/SKILL.md` のディレクトリ構造を要求し、
 #        リポジトリ直下の裸の SKILL.md を認識しない（`gh skill preview` が
 #        "no standard skills found" を返す。2026-07 実測）。
-#        writing-quotation（mathbullet/skills）は marketplace 構造の repo だが、
-#        `/plugin install` は使わない（~/.claude の mutable state に入り、
-#        nix/dotfiles の宣言的管理から外れるため。判断は dotfiles/AGENTS.md 参照）。
-#        autoUpdate の plugin にもしない（2026-11-22 に検討して見送り）: upstream は plugin.json と
-#        marketplace.json の version を 1.0.0 から上げておらず（SKILL.md は 10/17・10/18 に変更済み）、
-#        Claude Code は version の文字列で更新を判定するため、自動更新が届かない見込みである。
-#        Codex 用の plugin 定義も無く、移すと Codex から skill が消える。
 #        domain-modeling は SKILL.md から ADR-FORMAT.md / GLOSSARY-FORMAT.md を相対参照
 #        するため、この2ファイルも extra_files で同じ rev から一緒に vendor する。
-#        gws-multi-account（devxoul/gws-multi-account）も同じ理由:
+#        gws-multi-account（devxoul/gws-multi-account）は marketplace 構造の repo だが、
+#        `/plugin install` は使わない（~/.claude の mutable state に入り nix/dotfiles の
+#        宣言的管理から外れるため。加えて node をグローバル PATH に常駐させる必要が生じ
+#        no-language-runtime-in-base-env と衝突する）。
 #        本体は Bun/npm でビルドする Claude Code plugin（PreToolUse hook が
-#        `node hooks/hook.js` を実行）だが、`/plugin install` は上記と同じ理由に加えて
-#        node をグローバル PATH に常駐させる必要が生じ no-language-runtime-in-base-env と衝突するため
-#        使わない。hook.js は依存を全部バンドルした単一ファイルなので、skill 本体
+#        `node hooks/hook.js` を実行）で、hook.js は依存を全部バンドルした単一ファイルなので、skill 本体
 #        （SKILL.md + references/auth-login.md）と一緒に hooks/hook.js だけを
 #        extra_files で vendor し、PreToolUse からは GWS_MULTI_ACCOUNT_NODE
 #        （nix pin 済み node、nix/home/packages.nix）経由で実行する。
@@ -42,12 +36,6 @@ set -euo pipefail
 # （リポジトリの HEAD ではない。活発な repo なので HEAD で pin すると無関係な
 # commit で「更新あり」になる）。更新確認は agent-skills-outdated が
 # vendor-* metadata を読んで行う。
-
-# writing-quotation: 引用ブロックの書式規約（Bash等のツール呼び出しを一切含まない
-# 純粋な書式ガイドなので allowed-tools は付けない）。
-WRITING_QUOTATION_REPO="mathbullet/skills"
-WRITING_QUOTATION_PATH="plugins/writing-quotation/skills/writing-quotation/SKILL.md"
-WRITING_QUOTATION_REV="3b039715d24b401eb3495dd4154ce9b6f39b3c68"
 
 # grill-me系（mattpocock/skills）。3 skill は依存関係がある:
 #   grill-with-docs → /grilling + /domain-modeling に一行委譲
@@ -280,7 +268,6 @@ sync_repo_file() {
   echo "synced $name @ $rev -> $dest"
 }
 
-sync_repo_file "writing-quotation" "$WRITING_QUOTATION_REPO" "$WRITING_QUOTATION_PATH" "$WRITING_QUOTATION_REV"
 sync_repo_file "grilling" "$GRILLING_REPO" "$GRILLING_PATH" "$GRILLING_REV"
 sync_repo_file "domain-modeling" "$DOMAIN_MODELING_REPO" "$DOMAIN_MODELING_PATH" "$DOMAIN_MODELING_REV" \
   "" "" "" "$DOMAIN_MODELING_EXTRA"
@@ -344,10 +331,6 @@ patch_text_fixes() {
   # design-journey-review は vendor していない。
   patch_replace ux-review SKILL.md ' (use `design-journey-review`)' ""
   patch_replace ux-interaction-review SKILL.md ' Use `design-journey-review` for those.' ""
-  # 呼び出し元として名指す survey・ja-explainer は、この環境に無い。
-  patch_replace writing-quotation SKILL.md " Other sourced-writing skills (survey, ja-explainer, ...) reference this skill." ""
-  patch_replace writing-quotation SKILL.md ' Other skills that produce sourced deliverables (`survey`, `ja-explainer`, and similar) reference this one.' ""
-  patch_replace writing-quotation SKILL.md $'\n\n- `survey`: Assertion-Evidence ordering — state the claim in prose first, then back it up with a quotation. The `label` slot holds the publication or source name.\n- `ja-explainer` (detailed paper explainers): References to the paper under review omit the author and use position only (`[p.X, Section Y.Z]`). References to other works use `[author-short (YYYY/MM)]`.' ""
 }
 # md の句読点を「，」「．」にそろえる（user の表記）。上のパッチのアンカーは upstream の「、」「。」なので最後に当てる。
 # プログラムの言語を付けたコードの塊と `…`、同じ行で両方の記号を対比して挙げる括弧（「、。」と「，．」など）は変えない。
