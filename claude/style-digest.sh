@@ -50,7 +50,7 @@ excerpt=$(tail -n +"$((start + 1))" "$jsonl" | jq -nrR --argjson base "$start" -
          ($e.message.content) as $c
          | ((if ($c|type) == "string" then $c else ([$c[]? | select(.type == "text") | .text] | join("\n")) end)
             | gsub("<system-reminder>[\\s\\S]*?</system-reminder>"; "") | gsub("^\\s+|\\s+$"; "")) as $u
-         | if $u == "" or ($u | test("^(<local-command|<command-|<task-notification|<bash-|Base directory for this skill|\\[Request interrupted|This session is being continued)")) then .
+         | if $u == "" or ($u | test("^(<pasted_content[^>]*>\\s*)?(<hc[ >]|<agent-message|Another Claude session sent a message|<local-command|<command-|<task-notification|<bash-|Base directory for this skill|\\[Request interrupted|This session is being continued)")) then .
            else .out = "@@ L\($ln + $base)\n[直前の返答]\n\(.a[-$t:])\n[user]\n\($u[0:$t])\n" | .a = "" end
        else . end;
      .out // empty)')
@@ -112,7 +112,7 @@ if [ -n "$added" ]; then
   printf '%s\n' "$added" >> "$INBOX"
   n=$(printf '%s\n' "$added" | grep -c .)
 fi
-recurred=$(printf '%s\n' "$result" | grep -E '^\[再発\] 〔.+〕 .+〔transcript:.+〕$' | sed 's/^\[再発\] //' || true)
+recurred=$(printf '%s\n' "$result" | grep -E '^\[再発\] 〔(常駐|(phrasing|core|email|slides|grant|paper-ja):[^〕]+)〕 .+〔transcript:.+〕$' | sed 's/^\[再発\] //' || true)
 [ -z "$recurred" ] || printf '%s\n' "$recurred" | sed "s/^/$(date +%Y-%m-%d)	/" >> "$STATE/recurrence.tsv"
 printf '%s\t%s\tL%s-L%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%Y-%m-%dT%H:%M)" "$sid" "$((start + 1))" "$total" \
   "${#excerpt}" \
