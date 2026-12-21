@@ -78,7 +78,7 @@ jq -r '.enabledPlugins // {} | to_entries[] | select(.value) | .key' "$SETTINGS"
 # 取得に失敗したら空として扱う（uninstall 側は何もしなくなる = 安全側に倒れる）。
 : >"$work/installed.txt"
 claude plugins list --json 2>/dev/null \
-  | jq -r '.[] | select(.scope == "user") | .id' \
+  | jq -r '.[] | select(.scope == "user" and (.id | endswith("@builtin") | not)) | .id' \
   | sort >"$work/installed.txt" || : >"$work/installed.txt"
 
 # 宣言にあって未インストールのものを install
