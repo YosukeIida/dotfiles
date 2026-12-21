@@ -1,28 +1,29 @@
 #!/usr/bin/env bash
-# セッションの transcript（jsonl）の未処理の範囲から、user が表現を直した箇所を拾い、
-# style-guide の references/ に 1 行ずつ追記する。置き場は規則ごとに子の claude が選ぶ
-# （phrasing.md: ジャンルをまたぐ規則、email.md・slides.md・grant.md: そのジャンルに限る規則）。commit はしない。
-# 未 commit の行が、user がまだ確かめていない分になる。
-# 処理した行は $STATE/cursor.tsv、トークンと時間は $STATE/log.tsv に残す。
-# 既存の規則や常駐指示の「文体」の節があるのに同じ直しを受けた箇所は、$STATE/recurrence.tsv に残す。
+# セッションのtranscript（jsonl）の未処理範囲から，userが表現・文体を修正した箇所を抽出し，
+# style-guideの受信箱（inbox.md）に1行ずつ追記する．蒸留済みのreferences/*.mdには直接追記しない．
+# commitはしない．inbox.mdの行は定期棚卸しでuserが確認し，references/*.mdへ統合した後に削除する．
+# 処理済み行は$STATE/cursor.tsv，トークンと時間は$STATE/log.tsvに残す．
+# 既存規則または常駐指示「文体」節があるのに同じ修正を受けた箇所は，$STATE/recurrence.tsvに残す．
 #
 # 使い方: style-digest.sh <transcript.jsonl> [--dry-run]
-#   --dry-run: claude に渡す抜き書きを $STATE/dry-run.txt に書き出すだけで、claude は呼ばない
+#   --dry-run: claudeに渡す抜き書きを$STATE/dry-run.txtに書き出すだけで，claudeは呼ばない
 set -euo pipefail
 
 G="${STYLE_GUIDE_DIR:-$HOME/.claude/skills/style-guide}"
 REFS="$G/references"
-TARGETS="phrasing email slides grant"
+INBOX="$G/inbox.md"
+REF_FILES="core phrasing email slides grant paper-ja"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/style-digest"
 RESIDENT="${STYLE_DIGEST_RESIDENT:-$HOME/.claude/CLAUDE.md}"
 MODEL="${STYLE_DIGEST_MODEL:-sonnet}"
-# 直前の返答と user の発言を、それぞれ何文字まで渡すか。返答は末尾を残す（直されるのは最後の文面が多い）
+# 直前の返答とuserの発言を，それぞれ何文字まで渡すか．返答は末尾を残す（修正されるのは末尾の文面が多い）
 TRUNC="${STYLE_DIGEST_TRUNC:-3000}"
 
-jsonl="${1:?transcript の jsonl を渡す}"
+jsonl="${1:?transcriptのjsonlを渡す}"
 dry=0; [ "${2:-}" = "--dry-run" ] && dry=1
 [ -f "$jsonl" ] || { echo "見つからない: $jsonl" >&2; exit 1; }
-for t in $TARGETS; do [ -f "$REFS/$t.md" ] || { echo "見つからない: $REFS/$t.md" >&2; exit 1; }; done
+[ -f "$INBOX" ] || { echo "見つからない: $INBOX" >&2; exit 1; }
+for t in $REF_FILES; do [ -f "$REFS/$t.md" ] || { echo "見つからない: $REFS/$t.md" >&2; exit 1; }; done
 sid=$(basename "$jsonl" .jsonl)
 mkdir -p "$STATE"
 touch "$STATE/cursor.tsv" "$STATE/log.tsv"
@@ -36,8 +37,8 @@ advance() {
   printf '%s\t%s\n' "$sid" "$total" >> "$STATE/cursor.tmp"; mv "$STATE/cursor.tmp" "$STATE/cursor.tsv"
 }
 
-# user の発言ごとに、その直前の agent の返答（テキストだけ）と組にして並べる。
-# tool の結果・hook や command の出力・compaction の要約は user の発言として数えない
+# userの発言ごとに，その直前のagentの返答（テキストのみ）と組にして並べる．
+# toolの結果・hookやcommandの出力・compactionの要約はuserの発言として数えない
 excerpt=$(tail -n +"$((start + 1))" "$jsonl" | jq -nrR --argjson base "$start" --argjson t "$TRUNC" '
   foreach (inputs | [(try fromjson catch null), input_line_number]) as [$e, $ln]
     ({a: "", out: null};
@@ -55,44 +56,49 @@ excerpt=$(tail -n +"$((start + 1))" "$jsonl" | jq -nrR --argjson base "$start" -
      .out // empty)')
 
 if [ "$dry" = 1 ]; then printf '%s' "$excerpt" > "$STATE/dry-run.txt"; wc -c "$STATE/dry-run.txt"; exit 0; fi
-[ -n "$excerpt" ] || { advance; echo "$sid: user の発言なし"; exit 0; }
+[ -n "$excerpt" ] || { advance; echo "$sid: userの発言なし"; exit 0; }
 
 prompt=$(cat <<'EOF'
-あなたは文体の規則集の手入れ役である。stdin は coding agent との会話の抜き書きで、「@@ L<行番号>」ごとに [直前の返答]（agent の返答の末尾）と [user]（その次の user の発言）が並ぶ。
+あなたは文体規則集の抽出役である．stdinはcoding agentとの会話の抜き書きで，「@@ L<行番号>」ごとに[直前の返答]（agentの返答末尾）と[user]（直後のuserの発言）が並ぶ．
 
-user が agent の文章の表現・言い回し・用語・文体・構成を具体的に直した箇所、または直す方向を示した箇所だけを拾い、場面ごとの書き方の規則にする。次は拾わない。
-- 内容・事実・数値の訂正、作業の指示、user の判断
-- その文脈でしか成り立たず、ほかの文章に当てはめられない言い換え
-- 下の既存の規則と同じもの
-- agent が提案し、user が受け入れただけのもの
+userがagentの文章の表現・語彙・文体・構成・視覚設計を具体的に修正した箇所，または修正方針を明示した箇所のみを抽出し，他文書にも再利用できる規則候補にする．次は抽出しない．
+- 内容・事実・数値の訂正，作業指示，仕様・設計判断
+- 文体以外の作業作法・ツール出力形式・コミュニケーション運用（wrap-up提示，HTMLチェックボックス，Slackのコードブロック，回答待ち一覧，task記述，PRレビュー返信など．これらはexperienceの管轄）
+- 特定案件・特定個人・特定UI画面・特定DBに閉じた固有名や呼称
+- 他の文章に一般化できないその場限りの言い換え
+- 下記の常駐指示・既存規則・受信箱（inbox）に既に含まれる規則
+- agentが提案しuserが承認しただけのもの
 
-出力は 1 件 1 行で、次の形だけにする。前置きや説明は書かない。拾うものが無ければ「なし」とだけ出力する。句読点は「，」「．」で書く。
-[置き場] - 【場面】どう書くかを肯定の形で書く（直される前の言い方は括弧で添える）．理由を 1 文．〔transcript:SID8#L<根拠にした @@ の行番号>〕
+出力は1件1行で次の形式のみとする．前置きや説明は書かない．抽出対象が無ければ「なし」とだけ出力する．
+文体要件: 句読点は「，」「．」とし，半角数字・英字と和文の間に空白を入れない．和語に開いた表現（「確かめる」「要らない」「そろえる」等）を避け，実務の書き言葉で記述する．
+- [候補先] 【場面】どう書くかを肯定形で簡潔に記述する（NG: 修正前の表現）．理由1文．〔transcript:SID8#L<根拠にした@@の行番号>〕
 
-置き場は次のどれか 1 つを、角括弧ごと行頭に書く。
-- [phrasing]: ジャンルをまたいで効く書き方（用語の統一、確認範囲の書き方、語の選び方の考え方など）
-- [email]: メールに限る書き方（どの repo のメールにも効くもの）
-- [slides]: スライド・ゼミ資料に限る書き方
-- [grant]: 研究費・起業支援などの申請書に限る書き方
+候補先は次から1つを選ぶ．
+- phrasing: ジャンル横断の表記・語彙・文体・構成
+- email: メール全般に限る規則
+- slides: スライド・ゼミ資料・発表台本に限る規則
+- grant: 研究費・起業支援などの申請書に限る規則
+- paper-ja: 日本語学術原稿（論文・予稿）に限る規則
 
-これとは別に、規則があるのに守られなかった直しを 1 件 1 行で出力する。対象は、下の既存の規則と同じ直しと、下の常駐の規則に当たる直しである。常駐の規則に当たる直しが既存の規則に無い書き方なら、上の形の行も出力する。
-[再発] 〔守られなかった規則〕 直される前の言い方 → 直した後の言い方 〔transcript:SID8#L<根拠にした @@ の行番号>〕
-〔守られなかった規則〕には、既存の規則ならその行の末尾の出典（〔transcript:…〕）を、常駐の規則なら〔常駐〕を書く。
+これとは別に，常駐指示または既存規則があるのに守られなかった修正を1件1行で出力する．常駐指示に該当する修正が既存規則に無い新たな規則候補でもある場合は，上の候補行も併せて出力する．
+[再発] 〔守られなかった規則〕 修正前の表現 → 修正後の表現 〔transcript:SID8#L<根拠にした@@の行番号>〕
+〔守られなかった規則〕には，常駐指示なら〔常駐〕，既存規則なら〔<ファイル名>:<該当項目名>〕（例: 〔phrasing:動作は定着した漢語で書く〕）を書く．
 
 常駐の規則:
 RESIDENT_RULES
 
-既存の規則（置き場ごと）:
+既存の規則（蒸留済み）と未確認の受信箱:
 EOF
 )
 prompt="${prompt//SID8/${sid:0:8}}"
 resident=$(awk '/^## 文体/{f=1;next} /^## /{f=0} f' "$RESIDENT")
 [ -n "$resident" ] || { echo "常駐の「文体」の節が見つからない: $RESIDENT" >&2; exit 1; }
 prompt="${prompt//RESIDENT_RULES/"$resident"}"
-for t in $TARGETS; do prompt+=$'\n\n'"## [$t]"$'\n'"$(cat "$REFS/$t.md")"; done
+for t in $REF_FILES; do prompt+=$'\n\n'"## [$t]"$'\n'"$(cat "$REFS/$t.md")"; done
+prompt+=$'\n\n'"## [inbox]"$'\n'"$(cat "$INBOX")"
 
 t0=$(date +%s)
-# 子の claude は道具を持たず、transcript を残さず、user の設定と hook を読まない
+# 子のclaudeはツールを持たず，transcriptを残さず，userの設定とhookを読まない
 out=$(cd "$STATE" && echo "$excerpt" | claude -p "$prompt" \
         --model "$MODEL" --tools "" --no-session-persistence --output-format json \
         --setting-sources project --strict-mcp-config)
@@ -101,12 +107,11 @@ secs=$(( $(date +%s) - t0 ))
 
 result=$(echo "$out" | jq -r '.result')
 n=0
-for t in $TARGETS; do
-  added=$(printf '%s\n' "$result" | grep -E "^\[$t\] - 【.+〕$" | grep -F '〔transcript:' | sed "s/^\[$t\] //" || true)
-  [ -n "$added" ] || continue
-  printf '%s\n' "$added" >> "$REFS/$t.md"
-  n=$((n + $(printf '%s\n' "$added" | grep -c .)))
-done
+added=$(printf '%s\n' "$result" | grep -E '^- \[(phrasing|email|slides|grant|paper-ja)\] 【.+〕$' | grep -F '〔transcript:' || true)
+if [ -n "$added" ]; then
+  printf '%s\n' "$added" >> "$INBOX"
+  n=$(printf '%s\n' "$added" | grep -c .)
+fi
 recurred=$(printf '%s\n' "$result" | grep -E '^\[再発\] 〔.+〕 .+〔transcript:.+〕$' | sed 's/^\[再発\] //' || true)
 [ -z "$recurred" ] || printf '%s\n' "$recurred" | sed "s/^/$(date +%Y-%m-%d)	/" >> "$STATE/recurrence.tsv"
 printf '%s\t%s\tL%s-L%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%Y-%m-%dT%H:%M)" "$sid" "$((start + 1))" "$total" \
@@ -114,4 +119,4 @@ printf '%s\t%s\tL%s-L%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%Y-%m-%dT%H:%M)" "$sid" 
   "$(echo "$out" | jq -r '[.usage.input_tokens, .usage.cache_creation_input_tokens, .usage.cache_read_input_tokens]|map(.//0)|add')" \
   "$(echo "$out" | jq -r '.usage.output_tokens // 0')" "$(echo "$out" | jq -r '.total_cost_usd // 0')" "$secs" >> "$STATE/log.tsv"
 advance
-echo "$sid: ${n} 件を追記，再発 $(printf '%s' "$recurred" | grep -c . || true) 件"
+echo "$sid: inboxへ${n}件を追記，再発 $(printf '%s' "$recurred" | grep -c . || true) 件"
