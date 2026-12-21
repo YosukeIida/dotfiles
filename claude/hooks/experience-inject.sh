@@ -68,6 +68,16 @@ if [ -s "$queue" ]; then
   echo "" >> "$tmp"
 fi
 
+# style-guideの受信箱に未確認の表現修正候補があれば冒頭で通知する
+style_inbox="${STYLE_GUIDE_DIR:-$HOME/.claude/skills/style-guide}/inbox.md"
+if [ -f "$style_inbox" ]; then
+  sn=$(grep -cE '^- \[' "$style_inbox" || true)
+  if [ "${sn:-0}" -gt 0 ]; then
+    echo "> style-guideの受信箱（${style_inbox}）に未確認の表現修正候補が${sn}件ある．棚卸しを行うかuserに一度だけ確認すること．" >> "$tmp"
+    echo "" >> "$tmp"
+  fi
+fi
+
 for d in $dirs; do
   dir="$EXP/$d"
   [ -d "$dir" ] || continue
