@@ -59,3 +59,29 @@ export function parseUnits(stdout) {
   }
   return out;
 }
+
+const lines = (text) => (text ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+export const lastLine = (text) => lines(text).pop() ?? null;
+
+// The detail pane's selectable body: one Markdown text, one paragraph per source line, and the
+// UTF-16 range of the question to the user so the view can paint it.
+export function detailMarkdown(d, status) {
+  let md = "", ask = null;
+  const label = (text) => { md += `**${text}**\n\n`; };
+  const body = (text) => { md += `${text}\n\n`; };
+  label("要点");
+  body(d.description ? lines(d.description).join("\n\n") : "（description が書かれていない）");
+  const note = lastLine(d.implementationNotes);
+  if (note) {
+    label(status === "Blocked" ? "あなたに聞いていること" : "いまの状況");
+    if (status === "Blocked") ask = [md.length, md.length + note.length];
+    body(note);
+  }
+  const ac = d.acceptanceCriteria ?? [];
+  if (ac.length) {
+    label(`完了の条件 ${ac.filter((a) => a.checked).length}/${ac.length}`);
+    body(ac.map((a) => `${a.checked ? "✓" : "○"} ${a.text}`).join("\n\n"));
+  }
+  if (d.finalSummary) { label("結果"); body(lines(d.finalSummary).join("\n\n")); }
+  return { md: md.trimEnd(), ask };
+}

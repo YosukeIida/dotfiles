@@ -1,4 +1,4 @@
-import { groupTasks, parseUnits } from "../mods/activity/tasks-data.js";
+import { groupTasks, parseUnits, detailMarkdown } from "../mods/activity/tasks-data.js";
 const eq = (a, b, what) => { const [x, y] = [JSON.stringify(a), JSON.stringify(b)]; if (x !== y) { console.error("FAIL", what, x, "!=", y); process.exitCode = 1; } };
 
 const now = Date.parse("2026-12-14T12:00:00Z");
@@ -28,3 +28,9 @@ eq(by.done.map((r) => r.id), ["T6"], "done older than 7 days is hidden");
 eq(by.done[0].ref, "/r/new-review-1.md", "ref is the first absolute reference");
 eq(by.next[0].parent, "T2", "subtask shows its parent");
 eq(by.waiting[1].seat.address, "t9", "the blocked seat is the row's seat");
+
+const blocked = detailMarkdown({ description: "問題: A\n\n なぜ: B", implementationNotes: "古い\n<hc> を push した", acceptanceCriteria: [{ text: "x", checked: true }, { text: "y", checked: false }] }, "Blocked");
+eq(blocked.md, "**要点**\n\n問題: A\n\nなぜ: B\n\n**あなたに聞いていること**\n\n<hc> を push した\n\n**完了の条件 1/2**\n\n✓ x\n\n○ y", "detail markdown: a paragraph per line, last note line, criteria");
+eq(blocked.md.slice(...blocked.ask), "<hc> を push した", "ask range covers the question");
+const doing = detailMarkdown({ implementationNotes: "進行中", finalSummary: "済" }, "In Progress");
+eq([doing.md, doing.ask], ["**要点**\n\n（description が書かれていない）\n\n**いまの状況**\n\n進行中\n\n**結果**\n\n済", null], "not blocked: status, no ask range");

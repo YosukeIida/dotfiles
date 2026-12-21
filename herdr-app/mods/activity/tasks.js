@@ -3,11 +3,11 @@
 // seats show (unmerged commits, merged without review approval, no new work for 60 minutes,
 // a seat waiting on the person). Click: the task's seat, else its first reference file.
 import { div } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, TextView } from "gpui-base";
 import { exec, readTextFile, watchFolder, agents, panes, terminals, spaces, run, theme, window } from "herdr";
 import { viewHeader, iconButton, statusMark, openInEditor, basename } from "./common.js";
 import { ago } from "./sessions.js";
-import { groupTasks, parseUnits, unitOf } from "./tasks-data.js";
+import { groupTasks, parseUnits, unitOf, detailMarkdown } from "./tasks-data.js";
 
 const TEAMS = `printf 'HOME\\t%s\\n' "$HOME"
 cd "$HOME/.config/herdr-agent-team" 2>/dev/null || exit 0
@@ -153,10 +153,7 @@ export default class Tasks {
   pane(t) {
     const r = this.sel, d = this.detail;
     const label = (text) => div().mt(10).mb(2).text_size(10.5).font_semibold().text_color(t.dim).child(text);
-    const para = (text, color) => v_flex().gap(2).children(text.split("\n").map((l) => l.trim()).filter(Boolean)
-      .map((l) => div().text_color(color ?? t.foreground).child(l.replace(/^[-*]\s+/, "・").replace(/\*\*|`/g, ""))));
-    const last = (text) => (text ?? "").trim().split("\n").map((l) => l.trim()).filter(Boolean).pop() ?? null;
-    const ac = d?.acceptanceCriteria ?? [];
+    const text = d && !d.error ? detailMarkdown(d, r.status) : null;
     const refs = [...(d?.references ?? []).filter((x) => x.startsWith("/")), ...(d?.path ? [`${this.data.main}/${d.path}`] : [])];
     const link = (path, text) => h_flex().id(`tk-ref-${path}`).gap(6).items_center().cursor_pointer().rounded(5).px(4).py(1)
       .hover((s) => s.bg(t.hover)).on_click(() => this.openFile(path))
@@ -172,14 +169,9 @@ export default class Tasks {
         .when(r.marks.length > 0, (el) => el.child(h_flex().mt(4).gap(8).text_size(11).children(r.marks.map((m) => div().text_color(t.blocked).child(m.text)))))
         .when(!d, (el) => el.child(div().mt(10).text_color(t.dim).child(r.seat && !r.unit ? "taskに結び付かない席．右上のボタンで端末へ" : "読み込み中…")))
         .when(Boolean(d?.error), (el) => el.child(div().mt(10).text_color(t.blocked).child(d.error)))
-        .when(Boolean(d && !d.error), (el) => el
-          .child(label("要点"))
-          .child(d.description ? para(d.description) : div().text_color(t.dim).child("（description が書かれていない）"))
-          .when(r.status === "Blocked" && Boolean(last(d.implementationNotes)), (e) => e.child(label("あなたに聞いていること")).child(para(last(d.implementationNotes), t.blocked)))
-          .when(r.status !== "Blocked" && Boolean(last(d.implementationNotes)), (e) => e.child(label("いまの状況")).child(para(last(d.implementationNotes))))
-          .when(ac.length > 0, (e) => e.child(label(`完了の条件 ${ac.filter((a) => a.checked).length}/${ac.length}`))
-            .children(ac.map((a) => h_flex().gap(6).items_start().child(div().flex_none().text_color(a.checked ? t.done ?? t.muted : t.dim).child(a.checked ? "✓" : "○")).child(div().flex_1().min_w(0).text_color(a.checked ? t.dim : t.foreground).child(a.text)))))
-          .when(Boolean(d.finalSummary), (e) => e.child(label("結果")).child(para(d.finalSummary)))
+        .when(Boolean(text), (el) => el
+          .child(TextView.markdown(`tk-md-${r.id}`, text.md).raw_html(false).selectable().mt(10)
+            .when(Boolean(text.ask), (v) => v.highlight_range(...text.ask, t.blocked + "33")))
           .when(refs.length > 0, (e) => e.child(label("根拠のファイル")).children(refs.map((x) => link(x, x === refs[refs.length - 1] && d.path ? "task のファイル（全文）" : basename(x)))))));
   }
 
