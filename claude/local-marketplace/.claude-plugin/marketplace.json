@@ -15,6 +15,12 @@
       "description": "文の途中の / でも、skill とコマンドを名前の部分一致で候補に出す",
       "version": "0.1.2",
       "source": "./plugins/slash-substring"
+    },
+    {
+      "name": "agent-row-model",
+      "description": "サブエージェントの行に、モデル名とコンテキスト使用率を表示する",
+      "version": "0.1.0",
+      "source": "./plugins/agent-row-model"
     }
   ]
 }

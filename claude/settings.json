@@ -270,10 +270,6 @@
     "command": "bash ~/.claude/statusline.sh",
     "padding": 0
   },
-  "subagentStatusLine": {
-    "type": "command",
-    "command": "bash ~/.claude/subagent-statusline.sh"
-  },
   "enabledPlugins": {
     "claude-paper@claude-paper": true,
     "document-skills@anthropic-agent-skills": false,
@@ -297,6 +293,7 @@
     "cite-resolve@cite-resolve": true,
     "herdr-agent-view@dotfiles-local": true,
     "slash-substring@dotfiles-local": true,
+    "agent-row-model@dotfiles-local": true,
     "egatari@egatari": true,
     "egatari-studio@egatari": true,
     "pstack@cursor-plugins": true

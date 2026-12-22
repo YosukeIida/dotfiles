@@ -114,7 +114,6 @@
     # 下の statusline 等は settings.json から参照されるだけの部品なので common に残す。
     _link "$pub/claude/get_key.sh"                 "$home/.claude/get_key.sh"
     _link "$pub/claude/statusline.sh"              "$home/.claude/statusline.sh"
-    _link "$pub/claude/subagent-statusline.sh"     "$home/.claude/subagent-statusline.sh"
     _link "${agentInstructionsFile}"                "$home/.claude/CLAUDE.md"
     _link "${agentInstructionsFile}"                "$home/.codex/AGENTS.md"
 
