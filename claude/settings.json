@@ -392,7 +392,6 @@
     }
   },
   "otelHeadersHelper": "/run/current-system/sw/bin/agent-usage-headers",
-  "outputStyle": "Concise",
   "language": "Japanese",
   "modelSettings": {
     "claude-opus-5-5": {
