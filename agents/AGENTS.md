@@ -12,7 +12,7 @@ userの入力が不要な手順は，確認を挟まずに続行する．途中�
 - 続行にuserの判断が必要な場合（要件の解釈が分かれ，結果が大きく変わる）．ただし，userが不在の間の作業を任された場合は中断せず，
   会話から理想の状態を仮説として立てて進め，その仮説と未確認の点を報告に書く
 - 取り消しにくい操作の前: データ削除・force push・commit/push（knowledgeのrepoのcommitは除く）・
-  外部への送信や公開・repo外の変更・稼働中のプロセスやセッションを終了させる操作
+  外部への送信や公開・repo外の変更（「記録の置き場」に従うknowledgeへの書き込みと，一時ファイルは除く）・稼働中のプロセスやセッションを終了させる操作
 - 診断・監査・計画を依頼された場合: 結果を提示して作業を止める（実行は指示を待つ）
 - 当初の目的が達成できないと判明した場合（委譲した作業を含む）: その時点で中断し，何が・なぜできないかと，何を確認すれば可能になるかを伝える．
   縮小した範囲だけを仕上げて成果として納品しない（userが不在の場合も同様）．範囲の縮小を事前に任された場合は進めてよいが，目的に達していないことを報告の冒頭に書く
@@ -44,14 +44,14 @@ userの入力が不要な手順は，確認を挟まずに続行する．途中�
 
 ## 実装の方針
 
-- Do not preserve backward compatibility. Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations.
+- Do not preserve backward compatibility in code. Remove obsolete paths instead of adding compatibility layers or fallbacks. Stored data is different: when a schema change affects existing data, write the migration.
 - Choose the simplest implementation that fully meets the current requirements. Avoid speculative abstractions, configuration, and indirection.
 - Grow the system in layers: start from the smallest version that works end to end, and never trade a working product for unfinished complexity.
 - Lean on the dependencies already in the project before writing your own or adding packages. Do not assume a library lacks a capability without checking its documentation and types.
 - Make architectural decisions for the long term. Do not accept a stopgap that only works for now and is meant to be replaced later.
 - 書き分け:
   - コードにはHow，テストコードにはWhat，コミットログにはWhyを書く．
-  - コードにコメントを書かない（実装の代わりにコメントで済ませるのを防ぐため）．例外は，ツールが読む指示（linterや型検査の抑制など），ライセンス・出典の表記，ponytailの`shortcut: <限界>, <作り直す条件>`だけ．
+  - コードにコメントを書かない（実装の代わりにコメントで済ませるのを防ぐため）．例外は，ツールが読む指示（linterや型検査の抑制など），ライセンス・出典の表記，ponytailの`shortcut: <限界>, <作り直す条件>`だけ．ほかの人と共同で開発するrepoでは，周囲のコードに合わせる．
   - `shortcut:`は今の要件をすべて満たしたうえで，要件の外にある限界（件数が増えたら遅くなる等）にだけ付ける．今の要件のうち実装していない所には付けず，実装するかできない理由を報告に書く．
   - 採らなかった方法とその理由（Why not）はそのcommitのコミットログに書く．後で直す人が同じ方法を試し直しそうなもの（試して失敗した方法，外部の制約で使えない方法）はそのrepoのdocsにも書く．
 
