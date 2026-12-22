@@ -60,22 +60,22 @@ tmp=$(mktemp)
   echo ""
 } > "$tmp"
 
-# 未 wrap-up セッションのキューがあれば冒頭で通知する（消し込みは /wrap-up の担当）
+# 未 wrap-up のセッションと style-guide の受信箱の件数を，返答の末尾の1行にまとめて通知する
+# （消し込みは /wrap-up と style-guide の棚卸しの担当）
+notes=()
 queue="$EXP/.queue.tsv"
 if [ -s "$queue" ]; then
-  n=$(wc -l < "$queue" | tr -d ' ')
-  echo "> 未 wrap-up のセッションが ${n} 件ある（${queue}）。user に質問せず、作業の完了を報告する返答の末尾に件数を 1 行で書く。" >> "$tmp"
-  echo "" >> "$tmp"
+  notes+=("未 wrap-up のセッションが $(wc -l < "$queue" | tr -d ' ') 件ある（${queue}）")
 fi
-
-# style-guideの受信箱に未確認の表現修正候補があれば冒頭で通知する
 style_inbox="${STYLE_GUIDE_DIR:-$HOME/.claude/skills/style-guide}/inbox.md"
 if [ -f "$style_inbox" ]; then
   sn=$(grep -cE '^- \[' "$style_inbox" || true)
-  if [ "${sn:-0}" -gt 0 ]; then
-    echo "> style-guideの受信箱（${style_inbox}）に未確認の表現修正候補が${sn}件ある．userに質問せず，作業の完了を報告する返答の末尾に件数を1行で書く．" >> "$tmp"
-    echo "" >> "$tmp"
-  fi
+  [ "${sn:-0}" -gt 0 ] && notes+=("style-guideの受信箱に未確認の表現修正候補が${sn}件ある（${style_inbox}）")
+fi
+if [ ${#notes[@]} -gt 0 ]; then
+  joined=$(printf '／%s' "${notes[@]}")
+  echo "> 作業の完了を報告する返答の末尾に，次をまとめて1行で書く（userに質問しない）: ${joined#／}" >> "$tmp"
+  echo "" >> "$tmp"
 fi
 
 for d in $dirs; do
