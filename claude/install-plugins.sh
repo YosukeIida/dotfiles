@@ -61,13 +61,6 @@ jq -r '.extraKnownMarketplaces // {} | to_entries[]
       claude plugins marketplace add "$repo" >/dev/null 2>&1 || true
     done
 
-# marketplace add は登録するだけで、ローカルの索引が古いままのことがある。その状態だと
-# enabledPlugins にあるプラグインが「marketplace に見つからない」で落ちる
-# （新マシンの初回 darwin-switch で agmsg@fujibee-agmsg が実際に失敗した。上流の
-# marketplace.json には存在していた）。install の前に全 marketplace を上流に合わせる。
-# 名前を省略すると全件が対象。
-claude plugins marketplace update >/dev/null 2>&1 || true
-
 # 宣言側
 #   declared: enabledPlugins のキー全体（true/false 問わず）= 「消さない」集合
 #   wanted  : true のものだけ                              = 「入れる」集合
@@ -82,11 +75,22 @@ claude plugins list --json 2>/dev/null \
   | sort >"$work/installed.txt" || : >"$work/installed.txt"
 
 # 宣言にあって未インストールのものを install
-comm -23 "$work/wanted.txt" "$work/installed.txt" | while IFS= read -r plugin; do
+comm -23 "$work/wanted.txt" "$work/installed.txt" >"$work/missing.txt"
+
+# marketplace add は登録するだけで、ローカルの索引が古いままのことがある。その状態だと
+# enabledPlugins にあるプラグインが「marketplace に見つからない」で落ちる
+# （新マシンの初回 darwin-switch で agmsg@fujibee-agmsg が実際に失敗した。上流の
+# marketplace.json には存在していた）。install するものがあるときだけ、全 marketplace を上流に合わせる
+# （1分近くかかる。普段の更新は Claude Code の自動更新が受け持つ）。
+if [ -s "$work/missing.txt" ]; then
+  claude plugins marketplace update >/dev/null 2>&1 || true
+fi
+
+while IFS= read -r plugin; do
   [ -n "$plugin" ] || continue
   echo "installing: $plugin"
-  claude plugins install "$plugin"
-done
+  claude plugins install "$plugin" </dev/null
+done <"$work/missing.txt"
 comm -12 "$work/wanted.txt" "$work/installed.txt" | sed 's/^/already installed: /'
 
 # 宣言から消えたものを uninstall。
