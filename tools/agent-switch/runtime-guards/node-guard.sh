@@ -3,7 +3,7 @@
 # codex シムは codex-runtime/bin を PATH 先頭に注入し、どちらの node・npm・npx もこのファイルを指す。
 # 基本の環境では node を使えない状態にし、plugin の中の処理と、plugin の skill が呼ぶ npx だけを通す。
 # PATH から node を外すだけにしないのは、plugin の hook（ponytail・impeccable は `node -e`）、
-# skill（claude-paper の `npm install`・`node …/parse-pdf.js`、impeccable の `node …/context.mjs`）、
+# skill（impeccable の `node …/context.mjs`）、
 # MCP（Codex の creative-production は plugin の中で `node`）が素の node を呼ぶため。
 set -uo pipefail
 
