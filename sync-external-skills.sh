@@ -53,7 +53,7 @@ GRILLING_REV="1fffdf0c54d934d4cde43044cdf7477ec5284dfd"
 DOMAIN_MODELING_REPO="mattpocock/skills"
 DOMAIN_MODELING_PATH="skills/engineering/domain-modeling/SKILL.md"
 DOMAIN_MODELING_EXTRA="skills/engineering/domain-modeling/ADR-FORMAT.md skills/engineering/domain-modeling/GLOSSARY-FORMAT.md"
-DOMAIN_MODELING_REV="de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e"
+DOMAIN_MODELING_REV="9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280"
 
 # grill-with-docs: 上記2つへの一行委譲オーケストレータ。upstream の
 # `disable-model-invocation: true` を strip_pattern で落とし、

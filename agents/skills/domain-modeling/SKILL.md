@@ -4,7 +4,7 @@ description: Build and sharpen a project's domain model. Use when discussing cod
 metadata:
     vendor-repo: mattpocock/skills
     vendor-path: skills/engineering/domain-modeling/SKILL.md
-    vendor-commit: de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
+    vendor-commit: 9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280
     vendor-extra-paths: skills/engineering/domain-modeling/ADR-FORMAT.md skills/engineering/domain-modeling/GLOSSARY-FORMAT.md
 ---
 
@@ -53,6 +53,10 @@ When the user uses a term that conflicts with the existing language in `GLOSSARY
 ### Sharpen fuzzy language
 
 When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
+
+### Qualify generic nouns
+
+When a generic noun (action, event, status, type) would mean two things in one context, **qualify** it with the concept that owns it: **Message Action**, not **Action**. Across contexts, leave it bare: the context already **qualifies** it.
 
 ### Discuss concrete scenarios
 
