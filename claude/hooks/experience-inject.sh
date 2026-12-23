@@ -60,24 +60,6 @@ tmp=$(mktemp)
   echo ""
 } > "$tmp"
 
-# 未 wrap-up のセッションと style-guide の受信箱の件数を，返答の末尾の1行にまとめて通知する
-# （消し込みは /wrap-up と style-guide の棚卸しの担当）
-notes=()
-queue="$EXP/.queue.tsv"
-if [ -s "$queue" ]; then
-  notes+=("未 wrap-up のセッションが $(wc -l < "$queue" | tr -d ' ') 件ある（${queue}）")
-fi
-style_inbox="${STYLE_GUIDE_DIR:-$HOME/.claude/skills/style-guide}/inbox.md"
-if [ -f "$style_inbox" ]; then
-  sn=$(grep -cE '^- \[' "$style_inbox" || true)
-  [ "${sn:-0}" -gt 0 ] && notes+=("style-guideの受信箱に未確認の表現修正候補が${sn}件ある（${style_inbox}）")
-fi
-if [ ${#notes[@]} -gt 0 ]; then
-  joined=$(printf '／%s' "${notes[@]}")
-  echo "> 作業の完了を報告する返答の末尾に，次をまとめて1行で書く（userに質問しない）: ${joined#／}" >> "$tmp"
-  echo "" >> "$tmp"
-fi
-
 for d in $dirs; do
   dir="$EXP/$d"
   [ -d "$dir" ] || continue

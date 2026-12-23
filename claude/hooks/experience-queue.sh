@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # SessionEnd / PreCompact hook: wrap-up されていないセッションの transcript を
 # $EXPERIENCE_DIR/.queue.tsv に記録する（LLM 呼び出しなし・1秒未満）。
-# 通知は experience-inject.sh が索引の冒頭に1行足すことで行う。
 # 消し込みは /wrap-up skill が担当する。
 set -u
 [ -n "${EXPERIENCE_DIR:-}" ] && [ -d "${EXPERIENCE_DIR:-}" ] || exit 0
