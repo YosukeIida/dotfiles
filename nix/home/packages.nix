@@ -78,7 +78,7 @@ in
     # launchd.user.envVariables と各 launchd agent の plist で別途設定する。
     LANG = "en_US.UTF-8";
     # gws-multi-account skill（agents/skills/gws-multi-account/、vendor元は
-    # indentcorp/gws-multi-account）の PreToolUse hook（hooks/hook.js）と、
+    # devxoul/gws-multi-account）の PreToolUse hook（hooks/hook.js）と、
     # SKILL.md 内の accounts.json 更新スニペットが使う。no-language-runtime-in-base-env
     # （基本の環境の PATH に node を置かない）のため、nix pin 済みの node を
     # この専用変数経由でだけ触れるようにしている。
