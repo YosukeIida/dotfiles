@@ -2,8 +2,7 @@
 # Claude Code と Codex 用の node・npm・npx のガード。claude シムは claude-runtime/fallback を、
 # codex シムは codex-runtime/bin を PATH 先頭に注入し、どちらの node・npm・npx もこのファイルを指す。
 # 基本の環境では node を使えない状態にし、plugin の中の処理と、plugin の skill が呼ぶ npx だけを通す。
-# PATH から node を外すだけにしないのは、plugin の hook（ponytail・impeccable は `node -e`）、
-# skill（impeccable の `node …/context.mjs`）、
+# PATH から node を外すだけにしないのは、plugin の hook（ponytail は `node -e`）、
 # MCP（Codex の creative-production は plugin の中で `node`）が素の node を呼ぶため。
 set -uo pipefail
 
@@ -34,9 +33,9 @@ if [[ "$prog" == npx ]]; then
   for arg in "$@"; do
     [[ "$arg" == -* ]] && continue
     # 最初の非オプション引数が、egatari-studio の skill の egatari・playwright-core（書き出しの前の
-    # `npx playwright-core install chromium`）か、impeccable の skill の impeccable のときだけ
+    # `npx playwright-core install chromium`）のときだけ
     case "$arg" in
-      egatari@* | playwright-core | playwright-core@* | impeccable | impeccable@*) allowed=1 ;;
+      egatari@* | playwright-core | playwright-core@*) allowed=1 ;;
     esac
     break
   done

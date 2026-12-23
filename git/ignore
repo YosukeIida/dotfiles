@@ -2,3 +2,6 @@
 .DS_Store
 
 **/.claude/.cc-writes/
+
+# xcode-build-serverが作る機体固有の設定
+buildServer.json

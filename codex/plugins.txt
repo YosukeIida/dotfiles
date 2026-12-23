@@ -4,8 +4,8 @@
 # （`codex plugin marketplace list` に出ず、`marketplace add` も owner/repo を要求して
 # 受け付けない）。かつてここにあった documents / spreadsheets / presentations / pdf /
 # template-creator / browser は install 時に必ず失敗し、install-plugins.sh は set -e で
-# そこで打ち切られるため、以降の行（impeccable）が丸ごと無視されていた。復活したら足す。
+# そこで打ち切られるため、以降の行が丸ごと無視されていた。復活したら足す。
+codex-security@openai-curated
 github@openai-curated
 google-drive@openai-curated
-impeccable@impeccable
 ponytail@ponytail

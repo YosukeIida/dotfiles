@@ -12,7 +12,7 @@ if ! command -v codex >/dev/null 2>&1; then
 fi
 
 # openai-curated / openai-primary-runtime / openai-bundled は Codex 組み込みで
-# 登録不要。サードパーティ（例: pbakaus/impeccable）はここで明示的に登録する。
+# 登録不要。サードパーティ（例: DietrichGebert/ponytail）はここで明示的に登録する。
 if [ -f "$marketplaces_file" ]; then
   while IFS= read -r marketplace; do
     case "$marketplace" in

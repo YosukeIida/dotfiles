@@ -49,6 +49,8 @@
       # 裸の `gws` 呼び出しを弾く。
       "googleworkspace-cli"
       "rtk"
+      # sourcekit-lsp（swift-lsp plugin）にXcodeのプロジェクトのビルド設定を渡す．
+      "xcode-build-server"
     ];
 
     casks = [
