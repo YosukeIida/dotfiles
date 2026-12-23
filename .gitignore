@@ -22,5 +22,8 @@ evals/results/
 claude/settings.json.bak
 codex/hooks.json.bak
 
+# 以前の構成が生成していた設定．機体に残っているだけなので追跡しない．
+claude/settings.api.json
+
 # Python が実行時に作るキャッシュ
 __pycache__/
