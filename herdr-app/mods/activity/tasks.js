@@ -1,5 +1,5 @@
 // Tasks: the active space's repo's backlog tasks, next to what its agent seats and git show.
-// A task's status is what the orchestrator reported (backlog/); the marks are what git and the
+// A task's status is what the pstack-hc parent reported (backlog/); the marks are what git and the
 // seats show (unmerged commits, merged without review approval, no new work for 60 minutes,
 // a seat waiting on the person). Click: the task's seat, else its first reference file.
 import { div } from "gpui-kit";
@@ -9,21 +9,14 @@ import { viewHeader, iconButton, statusMark, openInEditor, basename } from "./co
 import { ago } from "./sessions.js";
 import { groupTasks, parseUnits, unitOf, detailMarkdown } from "./tasks-data.js";
 
-const TEAMS = `printf 'HOME\\t%s\\n' "$HOME"
-cd "$HOME/.config/herdr-agent-team" 2>/dev/null || exit 0
-for f in *.json; do [ -f "$f" ] || continue; t=\${f%.json}
-  printf '%s\\t%s\\t%s\\n' "$t" "$(tr -d '\\n' < "$f")" "$(tr -d '\\n' < "$t/seats.json" 2>/dev/null)"
-done`;
-
-const PROBE = `main=$1 integ=$2 ws=$3 rep=$4; shift 4
-for u; do d="$ws/$u" b= a= m= c= r= o=
+const PROBE = `main=$1 integ=$2 ws=$3; shift 3
+for u; do d="$ws/$u" b= a= m= c= o=
   if [ -d "$d" ]; then b=$(git -C "$d" branch --show-current 2>/dev/null)
     if [ -n "$b" ]; then a=$(git -C "$main" rev-list --count "$integ..$b" 2>/dev/null)
       o=$(git -C "$main" reflog show --format=%H "refs/heads/$b" 2>/dev/null | tail -n 1)
       [ -n "$o" ] && [ "$(git -C "$main" rev-list --count "$o..$b" 2>/dev/null)" -gt 0 ] && git -C "$main" merge-base --is-ancestor "$b" "$integ" 2>/dev/null && m=1; fi
     c=$(git -C "$d" log -1 --format=%ct 2>/dev/null); fi
-  f=$(ls -t "$rep/reports/$u"* "$rep/envelopes/$u-"* 2>/dev/null | head -n 1); [ -n "$f" ] && r=$(date -r "$f" +%s)
-  printf '%s\\t%s\\t%s\\t%s\\t%s\\t%s\\n' "$u" "$b" "$a" "$m" "$c" "$r"
+  printf '%s\\t%s\\t%s\\t%s\\t%s\\n' "$u" "$b" "$a" "$m" "$c"
 done`;
 
 const STATUS_MARK = { Done: "done", Blocked: "blocked" };
@@ -58,16 +51,11 @@ export default class Tasks {
           const v = await exec("backlog", ["task", "view", t.id, "--json"], { cwd: main, on });
           t.reason = (parse(v.stdout)?.task?.implementationNotes ?? "").trim().split("\n").pop() || null;
         }
-        const teams = await exec("sh", ["-c", TEAMS], { on });
-        if (teams.code !== 0) throw new Error(teams.stderr.trim() || "チームの設定を読めない");
-        const lines = teams.stdout.split("\n").filter(Boolean).map((l) => l.split("\t"));
-        const home = lines.find((l) => l[0] === "HOME")?.[1] ?? "";
-        const team = lines.find((l) => l[0] !== "HOME" && parse(l[1])?.repo === main);
-        const rep = team ? `${home}/.config/herdr-agent-team/${team[0]}` : "";
+        const home = (await exec("sh", ["-c", 'printf %s "$HOME"'], { on })).stdout;
         const units = [...new Set(tasks.map(unitOf).filter(Boolean))];
-        const probe = units.length ? await exec("sh", ["-c", PROBE, "sh", main, integ, `${home}/herdr/workspaces/${basename(main)}`, rep, ...units], { on }) : { code: 0, stdout: "" };
+        const probe = units.length ? await exec("sh", ["-c", PROBE, "sh", main, integ, `${home}/herdr/workspaces/${basename(main)}`, ...units], { on }) : { code: 0, stdout: "" };
         if (probe.code !== 0) throw new Error(probe.stderr.trim() || "worktreeの状態を読めない");
-        this.data = { main, integ, tasks, units: parseUnits(probe.stdout), team: team?.[0] ?? null, seats: parse(team?.[2]) ?? {} };
+        this.data = { main, integ, tasks, units: parseUnits(probe.stdout) };
         this.error = null; this.loadedAt = Date.now();
         if (!on && !this.watch) this.follow(`${main}/backlog/tasks`, cx);
       } catch (e) { this.error = String(e?.message ?? e); }
@@ -86,17 +74,12 @@ export default class Tasks {
     });
   }
 
-  // Seats of each unit (herdr-agent-team roles from seats.json, pstack-hc children by name),
+  // Seats of each unit (pstack-hc children by name),
   // and blocked agents of this repo that belong to no unit.
   live() {
     const d = this.data, byAddr = new Map(agents().map((a) => [a.address, a])), seats = {};
     const add = (unit, t, role) => { const a = byAddr.get(t.address); (seats[unit] ??= []).push({ address: t.address, role, status: a?.status ?? t.status, title: a?.title ?? t.name }); };
-    for (const t of terminals()) {
-      if (t.state !== "live") continue;
-      const role = t.labels?.["herdr-team.role"];
-      if (d.team && role && t.name === `${d.team}-${role}` && d.seats[role]) add(d.seats[role], t, role);
-      else if (t.labels?.["pstack-hc"] && t.name) add(t.name, t, "pstack");
-    }
+    for (const t of terminals()) if (t.state === "live" && t.labels?.["pstack-hc"] && t.name) add(t.name, t, "pstack");
     const taken = new Set(Object.values(seats).flat().map((s) => s.address));
     const cwd = new Map(panes().map((p) => [p.terminal, p.cwd]));
     const ws = `/herdr/workspaces/${basename(d.main)}/`;

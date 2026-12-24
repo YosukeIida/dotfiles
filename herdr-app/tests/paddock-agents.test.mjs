@@ -1,6 +1,5 @@
 import { nested, role, byParent, tree } from "../mods/paddock/agents-data.js";
 const eq = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) { console.error("FAIL", JSON.stringify(a), "!=", JSON.stringify(b)); process.exitCode = 1; } };
-eq(role({ name: "ararat-review", labels: { "herdr-team.role": "review" } }), "review");
 eq(role({ name: "helper", labels: {} }), "helper");
 eq(role(undefined), "");
 // A seat with a pane is nested under its orchestrator; the orchestrator and design are not.

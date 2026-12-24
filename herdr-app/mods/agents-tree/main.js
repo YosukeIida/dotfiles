@@ -1,5 +1,5 @@
 // Modified from Herdr 0.1.13's shipped "agents" mod (Apache-2.0, github.com/herdrdev/herdr-app):
-// an agent that another agent started and that has its own pane (a herdr-agent-team seat)
+// an agent that another agent started and that has its own pane (a pstack-hc child)
 // gets a full row under its parent instead of a second row of its own, and several agents
 // in one tab each say their terminal name or title instead of the tab's.
 //
@@ -56,9 +56,9 @@ function title(tab, l) {
 }
 
 // One of several agents in a tab: the tab says the same for all of them, so
-// the role its herdr-agent-team seat carries, else its terminal name, else its own title.
+// its terminal name, else its own title.
 function own(a, k) {
-  return k?.labels?.["herdr-team.role"] || k?.name || telling(a);
+  return k?.name || telling(a);
 }
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 // A sub-agent without a pane isn't in agents(): its raw word, error counting as
@@ -380,7 +380,7 @@ export default class Agents extends View {
     const perTab = {};
     for (const a of every) perTab[a.tab] = (perTab[a.tab] ?? 0) + 1;
     const terms = new Map(all.map((k) => [k.address, k]));
-    const labels = new Map(every.map(a => [a.address, (terms.get(a.address)?.labels?.["herdr-team.role"] || (perTab[a.tab] > 1 && own(a, terms.get(a.address)))) || (tabLabels.get(a.tab) ?? (a.title || a.program?.name || ""))]));
+    const labels = new Map(every.map(a => [a.address, (perTab[a.tab] > 1 && own(a, terms.get(a.address))) || (tabLabels.get(a.tab) ?? (a.title || a.program?.name || ""))]));
     const label = (a) => labels.get(a.address);
     const detail = new Map(every.map(a => [a.address, /^\d+$/.test(label(a)) ? null : label(a)]));
     const seen = {};

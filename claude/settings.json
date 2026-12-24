@@ -39,8 +39,7 @@
       "Bash(rtk git log:*)",
       "Bash(rtk git diff:*)",
       "Bash(rtk git status)",
-      "Bash(rtk git status:*)",
-      "Bash(bash /Users/yosuke/.claude/skills/herdr-agent-team/scripts/herdr-team.sh:*)"
+      "Bash(rtk git status:*)"
     ],
     "deny": [
       "Bash(rm -rf *)",

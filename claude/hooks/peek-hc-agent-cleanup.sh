@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SessionEnd hook: このセッションの端末（HC_TERMINAL_ID）から peek-hc-agent で起動した agent を閉じる。
-# 端末の子を全部は閉じない。herdr-agent-team の席など、セッションより長く生きるべき子があるため、
+# 端末の子を全部は閉じない。pstack-hc の子など、peek-hc-agent が起動していない子があるため、
 # peek-hc-agent が付ける label（peek-hc-agent=1）の子だけを対象にする。
 [ -n "$HC_TERMINAL_ID" ] && command -v hc >/dev/null || exit 0
 hc ls --json 2>/dev/null |

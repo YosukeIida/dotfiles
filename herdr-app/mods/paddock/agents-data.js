@@ -86,8 +86,7 @@ export function nested(a, parentOf, listed) {
   return listed.has(parentOf.get(a.address));
 }
 
-// What a named terminal is for: the role a herdr-agent-team seat carries
-// (label `herdr-team.role`), else its name.
+// What a named terminal is for: its name.
 export function role(term) {
-  return term?.labels?.["herdr-team.role"] || term?.name || "";
+  return term?.name || "";
 }

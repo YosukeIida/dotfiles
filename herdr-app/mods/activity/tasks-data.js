@@ -49,12 +49,12 @@ export function groupTasks(tasks, { units = {}, seats = {}, blockedAgents = [], 
   return GROUPS.map((g) => ({ ...g, rows: rows[g.id] })).filter((g) => g.rows.length);
 }
 
-// One line per unit from the shell probe: unit, branch, ahead, merged, commit secs, report secs.
+// One line per unit from the shell probe: unit, branch, ahead, merged, commit secs.
 export function parseUnits(stdout) {
   const out = {};
   for (const line of stdout.split("\n").filter(Boolean)) {
-    const [unit, branch, ahead, merged, commit, report] = line.split("\t");
-    const secs = Math.max(Number(commit) || 0, Number(report) || 0);
+    const [unit, branch, ahead, merged, commit] = line.split("\t");
+    const secs = Number(commit) || 0;
     out[unit] = { branch: branch || null, ahead: Number(ahead) || 0, merged: merged === "1", activityMs: secs ? secs * 1000 : null };
   }
   return out;
