@@ -6,16 +6,19 @@ Herdr app の自作の layout と、それが使う mod。darwin-switch が `ins
 
 ## layout
 
-- `layouts/pasture.json`: 同梱の `main` を複製し、次の 2 か所を差し替えたもの。
+- `layouts/pasture.json`: 同梱の `main` を複製し、次の箇所を差し替えたもの。
   - 左の sidebar の上半分 `spaces` → `paddock`（project・worktree・agent・sub-agent の木）。下半分 `agents` → `agents-tree`
   - 右の panel の Files `files` → `activity` の `browse` の画面（Names・Contents の検索バーと、ファイルツリー。押したファイルを terminal の右の editor の pane で開く）
   - 右の panel に Tasks `tasks`（`activity` の `tasks` の画面）を足し，上のタブバー `tabs` → `tabs-tasks` にした
+  - pane の見出し `pane` → `pane-id`
 
 ## 自作の mod
 
 - `mods/confirm-close/`: cmd-w で、フォーカスしている pane を閉じる前にダイアログで確かめる。タブの pane が 1 つだけのときはタブを閉じる（iTerm2 と同じ）（Enter で閉じる、Esc でやめる。ダイアログが出ている間にもう一度 cmd-w を押すと、やめる）。同梱の `tab.close` は、space の最後のタブのときしか確かめない。`install.sh` が `keys.json` の `cmd-w` を、同梱の既定の `tab.close` のときだけ `mod.open:confirm-close` に替える。layout によらず効く
 
 - `mods/agents-tree/`: 同梱の `agents`（0.1.13）の複製。別の agent が起動した agent でペインを持つもの（pstack-hc の子など）を、親の行の下に通常の行として字下げして並べ、上の階層には出さない（同梱の版は、親の下の木と自分の行の 2 回出す）。同じタブに agent が複数あるときは、各行にタブ名ではなく、hc の端末名、名前が無ければ agent のタイトルを出す。agent が自分の中で動かす sub-agent（Claude Code の Task tool）も、親の行の下に破線の枝と `sub` の表示で並べる（`hookSubs`・`hookRow`）。端末を持たないので、押しても何も開かない。動いている数と経過時間を見るための行である。paddock の hook が親の端末に付ける label `paddock.sub.<app>.<id>` を読む。hook は dotfiles の `claude/settings.json` に登録してある。行を押すと、親の Claude Code の画面をその sub-agent の会話に切り替える。要求のファイル（`~/.config/herdr-app/agent-view/<端末>.json`）を書き、親の pane を前面にし、`hc send` で `/herdr-agent-view` を打つ。受け側は Claude Code の plugin `herdr-agent-view`（`claude/local-marketplace/plugins/`、`enabledPlugins` の `herdr-agent-view@dotfiles-local`）で、`$.ui.view` を呼ぶ。切り替えた親の行を押すと main の画面に戻る（戻す要求は `agentId` なし）。同梱の版の更新は自動では入らないので、取り込むときは `cloned_from` の版との diff を読む
+
+- `mods/pane-id/`: 同梱の `pane`（0.1.21）の複製．pane の上端の見出しに，hc の端末アドレス（`t1x5` など）を足しただけで，ほかは同梱のまま．アイコンは同梱の `mods/pane/` のものを使う．agent が文章で端末をアドレスで呼ぶので，画面と突き合わせるために出す．同じアドレスは `agents-tree` の各行にも出す（内部の sub-agent は端末を持たないので出さない）．同梱の版を取り込むときは `cloned_from` の版との diff を読む
 
 - `mods/tabs-tasks/`: 同梱の `tabs`（0.1.21）の複製．右の panel を開くボタンに Tasks を足しただけで，ほかは同梱のまま（同梱の版は Files と Changes のボタンを固定で書いている）．同梱の版を取り込むときは `cloned_from` の版との diff を読む
 

@@ -2,6 +2,7 @@
 // an agent that another agent started and that has its own pane (a pstack-hc child)
 // gets a full row under its parent instead of a second row of its own, and several agents
 // in one tab each say their terminal name or title instead of the tab's.
+// Every row with a terminal ends with its hc address (t1x5).
 //
 // Agents in grouped or priority views; parents take their most urgent sub-agent's place.
 // A viewed done agent stays in Done until left.
@@ -59,6 +60,9 @@ function title(tab, l) {
 // its terminal name, else its own title.
 function own(a, k) {
   return k?.name || telling(a);
+}
+function addressTag(t, address) {
+  return div().flex_none().text_size(11).text_color(t.muted).child(address.split("/").pop());
 }
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 // A sub-agent without a pane isn't in agents(): its raw word, error counting as
@@ -238,6 +242,7 @@ export default class Agents extends View {
         .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
       .child(div().flex_1().truncate().text_color(on ? t.foreground : t.muted).child(k.name || k.template || k.program?.name || k.address))
+      .child(div().mr(8).child(addressTag(t, k.address)))
       .child(this.status(t, { status: st }, compact));
   }
 
@@ -463,6 +468,7 @@ export default class Agents extends View {
           .child(div().min_w(0).max_w(full && more ? 120 : 200).truncate().text_color(idle ? t.muted : t.foreground).child(name))
           .when(full && Boolean(more), el => el.child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(`\u00b7 ${more}`))))
         .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
+        .child(addressTag(t, a.address))
         .when(subs.length > 0, el => el.child(fold(a, subs)))
         .when(this.hovered === a.address, el => el.child(pin))
         .when(this.hovered !== a.address && Boolean(when), el => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration(now - when))))
