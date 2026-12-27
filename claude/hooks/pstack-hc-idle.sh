@@ -18,7 +18,7 @@ working() {
   hc ls "$@" --json | jq -c --arg me "$HC_TERMINAL_ID" '[.terminals[] | select(.parent == $me and .state == "live" and (.status | IN("idle", "done", "blocked", "error") | not))]'
 }
 live="$(working)" && writers="$(working --label pstack-hc-write=1 | jq length)" || exit 0
-free=$((3 - writers))
+free=$((5 - writers))
 [ "$free" -gt 0 ] || exit 0
 
 running="$(jq -c --argjson live "$live" '[$live[].name // empty] + [.background_tasks[]? | select(.status == "running") | .description // empty] | map(ascii_downcase)' <<<"$input")"

@@ -52,9 +52,9 @@ run allow 'userの発言で始まった回' human
 run allow 'hookで続けた回' event true
 run allow 'pstackを使わないセッション' nopstack
 run allow 'backlogの無いrepo' event false plain
-hc "$me" "$(child 1 a "$w" 1)"; run '2つ空いて' '実装workerが1つ走っている'
-hc "$me" "$(child 1 a "$w" 1)" "$(child 2 b null 1)" "$(child 3 c "$w" 1)"; run allow '実装workerが3つ'
-hc "$me" "$(child 1 a '"done"' 1)" "$(child 2 b "$w" 1)" "$(child 3 c "$w" '')" "$(child 4 d "$w" 1)"; run '1つ空いて' '止まったworkerと読み取り専用のworkerは数えない'
+hc "$me" "$(child 1 a "$w" 1)"; run '4つ空いて' '実装workerが1つ走っている'
+hc "$me" "$(child 1 a "$w" 1)" "$(child 2 b null 1)" "$(child 3 c "$w" 1)" "$(child 4 d "$w" 1)" "$(child 5 e "$w" 1)"; run allow '実装workerが5つ'
+hc "$me" "$(child 1 a '"done"' 1)" "$(child 2 b "$w" 1)" "$(child 3 c "$w" '')" "$(child 4 d "$w" 1)"; run '3つ空いて' '止まったworkerと読み取り専用のworkerは数えない'
 hc "${me/\{\}/{\"pstack-dispatch\":\"off\"\}}"; run allow '中断中'
 hc "$me"
 tasks; run allow 'taskが無い'
