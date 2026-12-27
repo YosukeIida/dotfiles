@@ -13,10 +13,12 @@ turn="$(grep '"origin":{"kind":' "$tp" | jq -r 'select(.type == "user" and (.isS
 common="$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || exit 0
 cd "$(dirname "$common")" && [ -d backlog ] || exit 0
 
-terminals="$(hc ls --json)" || exit 0
-[ "$(jq -r --arg me "$HC_TERMINAL_ID" '.terminals[] | select(.address == $me) | .labels["pstack-dispatch"] // empty' <<<"$terminals")" != off ] || exit 0
-live="$(jq -c --arg me "$HC_TERMINAL_ID" '[.terminals[] | select(.parent == $me and .state == "live" and ((.status.state? // "working") | IN("idle", "done", "blocked", "error") | not))]' <<<"$terminals")" || exit 0
-free=$((3 - $(jq '[.[] | select(.labels["pstack-hc-write"] == "1")] | length' <<<"$live")))
+[ "$(hc ls --label pstack-dispatch=off --json | jq --arg me "$HC_TERMINAL_ID" 'any(.terminals[]; .address == $me)')" = false ] || exit 0
+working() {
+  hc ls "$@" --json | jq -c --arg me "$HC_TERMINAL_ID" '[.terminals[] | select(.parent == $me and .state == "live" and (.status | IN("idle", "done", "blocked", "error") | not))]'
+}
+live="$(working)" && writers="$(working --label pstack-hc-write=1 | jq length)" || exit 0
+free=$((3 - writers))
 [ "$free" -gt 0 ] || exit 0
 
 running="$(jq -c --argjson live "$live" '[$live[].name // empty] + [.background_tasks[]? | select(.status == "running") | .description // empty] | map(ascii_downcase)' <<<"$input")"

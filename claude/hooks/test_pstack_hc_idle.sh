@@ -7,7 +7,11 @@ mkdir -p "$t/home/.claude/skills/pstack-hc" "$t/bin" "$t/repo/backlog" "$t/plain
 touch "$t/home/.claude/skills/pstack-hc/SKILL.md"
 git -C "$t/repo" init -q
 git -C "$t/plain" init -q
-printf '#!/bin/sh\ncat "%s/hc.json"\n' "$t" >"$t/bin/hc"
+cat >"$t/bin/hc" <<EOF
+#!/bin/sh
+label=; [ "\$2" != --label ] || label="\$3"
+jq --arg l "\$label" '.terminals |= map(select(\$l == "" or (.labels | to_entries | any("\\(.key)=\\(.value)" == \$l))) | del(.labels))' "$t/hc.json"
+EOF
 printf '#!/bin/sh\ncat "%s/backlog.json"\n' "$t" >"$t/bin/backlog"
 chmod +x "$t/bin/hc" "$t/bin/backlog"
 
@@ -26,7 +30,7 @@ hc() { local IFS=,; printf '{"terminals":[%s]}' "$*" >"$t/hc.json"; }
 tasks() { local IFS=,; printf '{"tasks":[%s]}' "$*" >"$t/backlog.json"; }
 task() { printf '{"id":"%s","title":"x","priority":%s,"labels":[%s]}' "$1" "$2" "${3:-}"; }
 me='{"address":"t1","parent":null,"state":"live","labels":{}}'
-w='{"state":"working"}'
+w='"working"'
 high="$(task TASK-1 '"high"')"
 
 fail=0
@@ -50,7 +54,7 @@ run allow 'pstackを使わないセッション' nopstack
 run allow 'backlogの無いrepo' event false plain
 hc "$me" "$(child 1 a "$w" 1)"; run '2つ空いて' '書く子が1つ走っている'
 hc "$me" "$(child 1 a "$w" 1)" "$(child 2 b null 1)" "$(child 3 c "$w" 1)"; run allow '書く子が3つ'
-hc "$me" "$(child 1 a '{"state":"done"}' 1)" "$(child 2 b "$w" 1)" "$(child 3 c "$w" '')" "$(child 4 d "$w" 1)"; run '1つ空いて' '止まった子と読む子は数えない'
+hc "$me" "$(child 1 a '"done"' 1)" "$(child 2 b "$w" 1)" "$(child 3 c "$w" '')" "$(child 4 d "$w" 1)"; run '1つ空いて' '止まった子と読む子は数えない'
 hc "${me/\{\}/{\"pstack-dispatch\":\"off\"\}}"; run allow '中断中'
 hc "$me"
 tasks; run allow 'taskが無い'
