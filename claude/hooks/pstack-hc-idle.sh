@@ -28,8 +28,8 @@ tasks="$(backlog task list -s "To Do" --ready --sort priority --json | jq -r --a
   | "- \(.id) [\(.priority)] \(.title)"')" || exit 0
 [ -n "$tasks" ] || exit 0
 
-jq -n --arg r "pstack-hc: 書く子の枠が${free}つ空いていて，まだ判断していない着手可能なtaskがある．
+jq -n --arg r "pstack-hc: 実装workerのスロットが${free}つ空いていて，まだ判断していない着手可能なtaskがある．
 ${tasks}
 1件ずつ，次のどちらかにしてから止まる．判断はpstackのthroughput checkpointの基準で行い，並列にできないものを無理に出さない．計算機の負荷は保留の理由にしない．
-- 子に出す（枠の数まで．残りは次に枠が空いたときに判断する）
+- workerに割り当てる（スロットの数まで．残りは次にスロットが空いたときに判断する）
 - 保留する．理由の書き方は~/.claude/skills/pstack-hc/references/backlog.mdの「保留」に従う" '{decision: "block", reason: $r}'

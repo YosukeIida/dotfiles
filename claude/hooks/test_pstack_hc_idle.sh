@@ -46,15 +46,15 @@ run() {
 }
 
 hc "$me"; tasks "$high"
-run TASK-1 '子が0'
+run TASK-1 'workerが0'
 run TASK-1 'hc sendの知らせで始まった回' hcmsg
 run allow 'userの発言で始まった回' human
 run allow 'hookで続けた回' event true
 run allow 'pstackを使わないセッション' nopstack
 run allow 'backlogの無いrepo' event false plain
-hc "$me" "$(child 1 a "$w" 1)"; run '2つ空いて' '書く子が1つ走っている'
-hc "$me" "$(child 1 a "$w" 1)" "$(child 2 b null 1)" "$(child 3 c "$w" 1)"; run allow '書く子が3つ'
-hc "$me" "$(child 1 a '"done"' 1)" "$(child 2 b "$w" 1)" "$(child 3 c "$w" '')" "$(child 4 d "$w" 1)"; run '1つ空いて' '止まった子と読む子は数えない'
+hc "$me" "$(child 1 a "$w" 1)"; run '2つ空いて' '実装workerが1つ走っている'
+hc "$me" "$(child 1 a "$w" 1)" "$(child 2 b null 1)" "$(child 3 c "$w" 1)"; run allow '実装workerが3つ'
+hc "$me" "$(child 1 a '"done"' 1)" "$(child 2 b "$w" 1)" "$(child 3 c "$w" '')" "$(child 4 d "$w" 1)"; run '1つ空いて' '止まったworkerと読み取り専用のworkerは数えない'
 hc "${me/\{\}/{\"pstack-dispatch\":\"off\"\}}"; run allow '中断中'
 hc "$me"
 tasks; run allow 'taskが無い'
@@ -64,6 +64,6 @@ run TASK-1 '保留の相手が終わった'
 tasks "$(task TASK-1 '"high"' '"hold:user"')"; run allow 'userの判断待ち'
 tasks "$(task TASK-1 '"medium"' '"hold:VM"')"
 run allow '保留の相手がbackgroundで動いている' event false repo '[{"status":"running","description":"Run the vm suite"}]'
-hc "$me" "$(child 1 verify-vm-1 "$w" '')"; run allow '保留の相手の子が動いている'
+hc "$me" "$(child 1 verify-vm-1 "$w" '')"; run allow '保留の相手のworkerが動いている'
 [ "$fail" = 0 ] && echo ok
 exit "$fail"
