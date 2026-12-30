@@ -1,4 +1,4 @@
-{ pkgs, lib, pkgsUnstable, ... }:
+{ pkgs, lib, ... }:
 
 let
   figma-console-mcp = pkgs.buildNpmPackage {
@@ -41,9 +41,6 @@ in
     zsh-autosuggestions
     zsh-syntax-highlighting
     figma-console-mcp
-    # nixpkgs-25.11-darwin（stable）には未収録（新規パッケージは stable に
-    # バックポートされない）ため、nixpkgs-unstable から個別に引く。
-    pkgsUnstable.agent-browser
   ];
 
   home.sessionVariables = {
@@ -68,12 +65,6 @@ in
     # PATH には置かず spec-kit の専用変数からだけ使わせる。nixpkgs の spec-kit（0.0.90）は
     # 古すぎて今の project を作れないので、本体は uvx で動かす。
     SPECKIT_PYTHON_EXECUTABLE = "${pkgs.python3.withPackages (ps: [ ps.pyyaml ])}/bin/python3";
-    # agent-browser は headed（通常ウィンドウ・ハードウェア GPU）で起動する。
-    # headless だと swiftshader（CPU での GPU エミュレーション）で描画され、
-    # 閉じ忘れた放置ページが数コアを焼き続ける事故が起きた（2026-08-03〜06）。
-    AGENT_BROWSER_HEADED = "1";
-    # 閉じ忘れ保険: 30分アイドルでデーモンごと Chrome を自動終了する（実測で動作確認済み）。
-    AGENT_BROWSER_IDLE_TIMEOUT_MS = "1800000";
     # Lume（homebrew.nix の自前 cask）は新規インストールでテレメトリが既定で有効になり、
     # 最初の実行で登録する。環境変数は保存済みの設定より優先される（upstream の
     # libs/lume/src/Telemetry/TelemetryClient.swift）。

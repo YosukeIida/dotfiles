@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     # stable (nixpkgs-26.05-darwin) にはまだ入っていない/入らない新しいパッケージ用。
     # 新規パッケージは基本的に stable リリースブランチにはバックポートされないため、
-    # 個別に unstable から引く（例: agent-browser。packages.nix 参照）。
+    # 個別に unstable から引く。
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
