@@ -72,7 +72,7 @@ Anthropic API キー）は [`secrets/*.age`](./secrets/) に暗号化して置�
 
 agenix 暗号化ファイルは他人の鍵では復号できないが、`example` 構成はそもそも secret を import
 しないため、**その人自身の `~/.ssh/config` 等がそのまま使われる**（回避不要）。個人 tap の
-Homebrew cask（nimbus / pindrop / powerglance）は公開されているので解決はするが、不要なら
+Homebrew cask（pindrop / powerglance）は公開されているので解決はするが、不要なら
 [`nix/profiles/darwin/homebrew.nix`](./nix/profiles/darwin/homebrew.nix) から外してよい。
 
 > 注: `apply.sh` は `hostname -s` で構成を選ぶため、flake に同名の attr がない環境では
