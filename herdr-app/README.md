@@ -58,7 +58,7 @@ Herdr app の自作の layout と、それが使う mod。darwin-switch が `ins
 
 - `tasks.js`・`tasks-data.js` を追加した（上の「Tasks の画面」）
 - `files.js` の Reveal in File Manager を，macOS では `open -R` で Finder に出すようにした（元は Linux の `gdbus`・`xdg-open` だけで，macOS では何も起きなかった）
-- `browse.js` を追加した。Names（repo の全ファイルをパスで絞り込む）と Contents（`search.js`）を切り替える検索バーを、ファイルツリーの上に置く
+- `browse.js` を追加した。Names（repo の全ファイルをパスで絞り込む）と Contents（`search.js`）を切り替える検索バーを、ファイルツリーの上に置く。Names の結果は、一致したファイルだけのツリーで出す（子が 1 つだけのフォルダは `papers/wiss2026` のように 1 行にまとめ、フォルダを押すと閉じる）。ツリーの行を作る処理は `path-tree.js`。確認は `nix run nixpkgs#bun -- tests/path-tree.test.mjs`
 - ファイルのアイコンを、upstream の `ficons/`（Material Icon Theme の色付きアイコン）から、`icons/` の単色の folder・file に替えた（`common.js` の `fileImage`）。`ficons/` は消した
 - 各画面の見出しを大文字にしない。Explorer の見出しを Files にした
 - editor の見出しから Open in VS Code を消した

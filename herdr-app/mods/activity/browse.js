@@ -3,7 +3,8 @@
 import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { exec, theme } from "herdr";
-import { location, locationKey, openInEditor, editorSpec, fileImage } from "./common.js";
+import { location, locationKey, openInEditor, editorSpec, icon, fileImage } from "./common.js";
+import { treeRows } from "./path-tree.js";
 import Files from "./files.js";
 import Search from "./search.js";
 
@@ -11,11 +12,11 @@ const MAX_FILES = 20000, MAX_SHOWN = 300;
 
 export default class Browse {
   init(props, cx) {
-    this.mode = "names";
+    this.mode = "names"; this.closed = new Set();
     this.files = new Files(); this.files.init(props, cx);
     this.search = new Search(); this.search.init(props, cx);
     this.input = InputState.new({ placeholder: "Find files" });
-    this.input.on("change", (_e, cx) => { this.load(cx, false); cx.notify(); });
+    this.input.on("change", (_e, cx) => { this.closed = new Set(); this.load(cx, false); cx.notify(); });
     this.input.on("focus", (_e, cx) => { this.typing = true; this.load(cx, true); cx.notify(); });
     this.input.on("blur", (_e, cx) => { this.typing = false; cx.notify(); });
   }
@@ -77,16 +78,20 @@ export default class Browse {
     const body = !query ? this.files.render(cx)
       : v_flex().id("browse-found").size_full().min_h(0).overflow_y_scrollbar().pb(8).text_color(t.foreground).text_size(13)
         .when(!found.length, (el) => el.child(div().p(10).text_size(12).text_color(t.dim).child(this.loading ? "Loading files…" : "No files")))
-        .children(found.slice(0, MAX_SHOWN).map((rel) => {
-          const parts = rel.split("/"), name = parts.pop(), abs = `${this.root}/${rel}`;
-          return h_flex().id(`bf-${rel}`).h(24).flex_none().px(10).gap(6).items_center().cursor_pointer()
-            .when(open?.path === abs, (el) => el.bg(t.selected)).hover((s) => s.bg(t.hover))
-            .on_click(() => openInEditor({ kind: "file", path: abs, root: this.root, rel, on: this.on }))
-            .child(fileImage(rel, false, false, 14))
-            .child(div().flex_none().max_w(180).truncate().child(name))
-            .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim).child(parts.join("/")));
-        }))
-        .when(found.length > MAX_SHOWN, (el) => el.child(div().p(10).text_size(11).text_color(t.dim).child(`Showing the first ${MAX_SHOWN}; type more to narrow`)));
+        .when(found.length > MAX_SHOWN, (el) => el.child(div().px(10).py(6).text_size(11).text_color(t.dim).child(`Showing the first ${MAX_SHOWN}; type more to narrow`)))
+        .children(treeRows(found.slice(0, MAX_SHOWN), this.closed).map(({ path, name, depth, dir, open: unfolded }) => {
+          const abs = `${this.root}/${path}`;
+          return h_flex().id(`bf-${path}`).h(24).flex_none().pl(6 + depth * 14).pr(10).gap(5).items_center().cursor_pointer()
+            .when(!dir && open?.path === abs, (el) => el.bg(t.selected)).hover((s) => s.bg(t.hover))
+            .on_click((_e, cx) => {
+              if (!dir) return openInEditor({ kind: "file", path: abs, root: this.root, rel: path, on: this.on });
+              unfolded ? this.closed.add(path) : this.closed.delete(path);
+              cx.notify();
+            })
+            .child(dir ? icon(`chevron-${unfolded ? "down" : "right"}`, 12).text_color(t.dim) : div().w(12).flex_none())
+            .child(fileImage(path, dir, unfolded))
+            .child(div().flex_1().min_w(0).truncate().child(name));
+        }));
     return v_flex().size_full().min_h(0).bg(t.chrome).child(tabs).child(box).child(div().flex_1().min_h(0).child(body));
   }
 }
