@@ -1,959 +1,925 @@
 {
-  "remote_package_flux": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_mcpServer": {
-    "provider_schemaVersion": 1
-  },
-  "remote_package_flux-kontext": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_url": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_github": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_linear": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_reminders": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_weather": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_mcp": {
-    "mcpServers": [],
-    "provider_schemaVersion": 1
-  },
-  "remote_package_web": {
-    "provider_schemaVersion": 1
-  },
-  "raycast_onboarding": {
-    "showOnboardingItem": false,
-    "completedTaskIdentifiers": [
-      "windowManagement",
-      "setHotkeyAndAlias",
-      "installFirstExtension"
-    ],
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_raycastPreferences": {
-    "preferencesAppearance": {
-      "raycastShouldFollowSystemAppearance": true,
-      "statusBarIsVisible": false,
-      "showFavoritesInCompactMode": true,
-      "raycastUI_preferredTextSize": "medium",
-      "raycastPreferredWindowMode": "default"
+  "commands": [
+    {
+      "enabled": false,
+      "id": "c:r:applications::*::application::=::/Users/yosuke/Applications/Claude Code URL Handler.app"
     },
-    "preferencesAdvanced": {
-      "raycastAPIOptions": 0,
-      "pageNavigationCommandKeysIdentifierKey": "squareBrackets",
-      "navigationCommandStyleIdentifierKey": "macos",
-      "popToRootTimeout": 90,
-      "mainWindowCaptureOpenQuickAccessOverlay": false,
-      "mainWindowCaptureShowInFinder": false,
-      "raycastWindowEscapeKeyBehavior": 0,
-      "useHyperKeyIcon": false,
-      "keepWindowVisibleOnResignKey": false,
-      "mainWindowCaptureCopyToClipboard": true,
-      "raycastWindowPresentationMode": 0
-    },
-    "preferencesGeneral": {
-      "raycastAlternativeEscape": false,
-      "raycastGlobalHotkey": "Option-49"
-    },
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_finder": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_snippets": {
-    "snippets": [],
-    "packSnippets": [],
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_zoom": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_raycastAccount": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_thinking": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_browser": {
-    "provider_schemaVersion": 1
-  },
-  "remote_package_gpt_image": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_gSuite": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_organizations": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_webSearches": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_browserBookmarks": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_developer": {
-    "provider_schemaVersion": 1
-  },
-  "raycast_raycastFocus": {
-    "provider_schemaVersion": 1,
-    "focusCategories": []
-  },
-  "builtin_package_navigation": {
-    "provider_schemaVersion": 1,
-    "pinnedMenuItems": []
-  },
-  "remote_package_nano_banana": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_rootSearch": {
-    "rootSearch": [
-      {
-        "key": "builtin_command_windowManagementBottomHalf",
-        "hotkey": "Control-Option-125",
-        "type": "command"
-      },
-      {
-        "hotkey": "Control-Option-38",
-        "type": "command",
-        "key": "builtin_command_windowManagementBottomLeftQuarter"
-      },
-      {
-        "hotkey": "Control-Option-40",
-        "type": "command",
-        "key": "builtin_command_windowManagementBottomRightQuarter"
-      },
-      {
-        "key": "builtin_command_windowManagementCenterThird",
-        "type": "command",
-        "hotkey": "Control-Option-3"
-      },
-      {
-        "searchTerms": "clip",
-        "type": "command",
-        "hotkey": "Shift-Command-9",
-        "key": "builtin_command_clipboardHistory",
-        "frecencyDate": 777422932.1400001,
-        "openedAt": 771670237.4189999
-      },
-      {
-        "type": "command",
-        "hotkey": "Control-Option-2",
-        "key": "builtin_command_windowManagementFirstThird"
-      },
-      {
-        "key": "builtin_command_windowManagementFirstTwoThird",
-        "hotkey": "Control-Option-14",
-        "type": "command"
-      },
-      {
-        "hotkey": "Control-Option-5",
-        "key": "builtin_command_windowManagementLastThird",
-        "type": "command"
-      },
-      {
-        "key": "builtin_command_windowManagementLastTwoThird",
-        "type": "command",
-        "hotkey": "Control-Option-17"
-      },
-      {
-        "hotkey": "Control-Option-123",
-        "type": "command",
-        "key": "builtin_command_windowManagementLeftHalf"
-      },
-      {
-        "type": "command",
-        "hotkey": "Control-Option-36",
-        "key": "builtin_command_windowManagementMaximize"
-      },
-      {
-        "openedAt": 806939610.0999999,
-        "type": "nodeCommand",
-        "key": "extension_arc.new-window__606e26d8-b3c5-4760-8001-dccce1b872c4",
-        "frecencyDate": 815239589.434,
-        "alias": "nw",
-        "searchTerms": "nw,nw,nw,nw,nw"
-      },
-      {
-        "type": "command",
-        "hotkey": "Control-Option-124",
-        "key": "builtin_command_windowManagementRightHalf"
-      },
-      {
-        "hotkey": "Control-Option-126",
-        "type": "command",
-        "key": "builtin_command_windowManagementTopHalf"
-      },
-      {
-        "type": "command",
-        "key": "builtin_command_windowManagementTopLeftQuarter",
-        "hotkey": "Control-Option-32"
-      },
-      {
-        "hotkey": "Control-Option-34",
-        "key": "builtin_command_windowManagementTopRightQuarter",
-        "type": "command"
+    {
+      "enabled": true,
+      "id": "c:r:clipboard-history::-::history",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 9,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Shift"
+              },
+              {
+                "modifier": "Meta"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
       }
-    ],
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_raycastExtensions": {
-    "extensions": [
-      {
-        "name": "folder-search",
-        "prefs": [
-          {
-            "name": "filterLibraryFolders",
-            "required": false,
-            "type": "checkbox"
+    },
+    {
+      "alias": "nw",
+      "enabled": true,
+      "id": "c:r:script-commands::*::scriptCommand::=::/Users/yosuke/workspace/github.com/YosukeIida/dotfiles/raycast-scripts/cra_new_window.sh"
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::bottomHalf",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 125,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
           },
-          {
-            "name": "maxResults",
-            "type": "textfield",
-            "required": false
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::bottomLeftQuarter",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 38,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
           },
-          {
-            "name": "openFolderAfterMove",
-            "type": "checkbox",
-            "required": false
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::bottomRightQuarter",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 40,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
           },
-          {
-            "type": "checkbox",
-            "name": "pluginsEnabled",
-            "required": false
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::centerThird",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 3,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
           },
-          {
-            "required": false,
-            "name": "pluginsFolder",
-            "type": "textfield"
-          }
-        ],
-        "tokenSets": [],
-        "commands": [
-          {
-            "name": "search",
-            "enabled": true
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::firstThird",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 2,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
           },
-          {
-            "name": "move",
-            "enabled": true
-          }
-        ],
-        "title": "Folder Search",
-        "access": "public",
-        "owner": "GastroGeek"
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::firstTwoThird",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 14,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::lastThird",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 5,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::lastTwoThird",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 17,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::leftHalf",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 123,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::maximize",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 36,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::rightHalf",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 124,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::topHalf",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 126,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::topLeftQuarter",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 32,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    },
+    {
+      "enabled": true,
+      "id": "c:r:window-management::-::topRightQuarter",
+      "macosHotkey": {
+        "kind": {
+          "shortcut": {
+            "key": {
+              "code": 34,
+              "type": "LayoutIndependent"
+            },
+            "modifiers": [
+              {
+                "modifier": "Ctrl"
+              },
+              {
+                "modifier": "Alt"
+              }
+            ]
+          },
+          "type": "SingleStep"
+        },
+        "locality": "Global"
+      }
+    }
+  ],
+  "general": {
+    "additionalCertificateAuthorities": [],
+    "appearance": "system",
+    "builtinHotkeysPreset": "improved",
+    "escapeKeyBehavior": "pop-back-or-close",
+    "escapeKeyClosesWindow": true,
+    "globalHotkey": {
+      "kind": {
+        "shortcut": {
+          "key": {
+            "code": 49,
+            "type": "LayoutIndependent"
+          },
+          "modifiers": [
+            {
+              "modifier": "Alt"
+            }
+          ]
+        },
+        "type": "SingleStep"
       },
-      {
-        "name": "color-picker",
-        "title": "Color Picker",
-        "tokenSets": [],
-        "owner": "thomas",
-        "prefs": [
-          {
-            "required": false,
-            "type": "dropdown",
-            "name": "colorFormat"
-          }
+      "locality": "Global"
+    },
+    "hyperKeyDisplayShortcut": false,
+    "hyperKeyIncludeShift": true,
+    "navigationBindings": "emacs",
+    "openAtLogin": true,
+    "openFoldersInTabs": false,
+    "pageNavigationKeys": "square-brackets",
+    "popToRootTimeout": 90,
+    "rootSearchSensitivity": "medium",
+    "showFavoritesInCompactMode": true,
+    "showInMenuBar": false,
+    "tidyMenuBar": false,
+    "uiZoom": 1,
+    "useSpotlightGesture": false,
+    "useSystemProxySettings": false,
+    "windowActivationBehavior": "move-to-active-space",
+    "windowMode": "expanded",
+    "windowPresentationMode": "mouse-screen"
+  },
+  "internalExtensions": {
+    "e:r:ai": {
+      "enabled": false,
+      "meta": {
+        "aiChatAutoReviewRules": [],
+        "aiChatBackgroundNotificationsEnabled": false,
+        "aiChatConversationHistory": "separate",
+        "aiChatPreventIdleSleep": false,
+        "aiChatRunningSendAction": "queue",
+        "aiChatSandboxAllowedDomains": [
+          "registry.npmjs.org",
+          "registry.yarnpkg.com",
+          "nodejs.org",
+          "deno.land",
+          "jsr.io",
+          "pypi.org",
+          "files.pythonhosted.org",
+          "crates.io",
+          "static.crates.io",
+          "index.crates.io",
+          "static.rust-lang.org",
+          "rubygems.org",
+          "index.rubygems.org",
+          "proxy.golang.org",
+          "sum.golang.org",
+          "hex.pm",
+          "repo.hex.pm",
+          "builds.hex.pm",
+          "repo.maven.apache.org",
+          "repo1.maven.org",
+          "plugins.gradle.org",
+          "services.gradle.org",
+          "packagist.org",
+          "repo.packagist.org",
+          "api.nuget.org",
+          "pub.dev",
+          "formulae.brew.sh"
         ],
-        "access": "public",
-        "commands": [
-          {
-            "prefs": [
-              {
-                "required": false,
-                "name": "showColorName",
-                "type": "checkbox"
-              }
-            ],
-            "name": "pick-color",
-            "enabled": true
-          },
-          {
-            "name": "extract-color",
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "name": "menu-bar"
-          },
-          {
-            "enabled": true,
-            "prefs": [
-              {
-                "type": "dropdown",
-                "required": false,
-                "name": "primaryAction"
-              }
-            ],
-            "name": "organize-colors"
-          },
-          {
-            "name": "generate-colors",
-            "enabled": true
-          },
-          {
-            "prefs": [
-              {
-                "name": "colorNamesPerGroup",
-                "required": false,
-                "type": "dropdown"
-              }
-            ],
-            "enabled": true,
-            "name": "color-names"
-          },
-          {
-            "name": "color-wheel",
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "name": "convert-color"
-          }
+        "aiChatSandboxDeniedDomains": [],
+        "aiChatSandboxDomainsConfigured": false,
+        "aiChatSandboxFilesystem": {
+          "blocked": [
+            "/Users/yosuke/Library/Messages",
+            "/Users/yosuke/Library/Mail"
+          ],
+          "version": 3,
+          "writable": [
+            "/private/tmp",
+            "/var/folders/8w/hqtywxy107q2ld3xwy0c27th0000gn/T",
+            "/var/folders/8w/hqtywxy107q2ld3xwy0c27th0000gn/C",
+            "/Users/yosuke/Library/Developer/Xcode/DerivedData",
+            "/Users/yosuke/Library/Caches/org.swift.swiftpm"
+          ]
+        },
+        "aiChatSendMessageShortcut": "primary",
+        "aiCommandModel": "raycast-auto-v2",
+        "aiCommandRoutingPreference": "balanced",
+        "aiCommitAttribution": true,
+        "aiLocalSubscriptionsEnabled": false,
+        "aiMemoryEnabled": true,
+        "aiReviewAfterEveryTurn": "off",
+        "aiReviewDisabledBuiltinProfiles": [],
+        "aiReviewProfiles": [],
+        "aiToolConfirmationAllowList": [],
+        "aiUsageMenuBarEnabled": false,
+        "aiUsageMenuBarSelection": "raycast:credits",
+        "aiUsageWidgetHiddenAccounts": [],
+        "aiUsageWidgetHiddenLimits": [],
+        "aiWorktreeBase": "default-branch",
+        "aiWorktreeBranchPrefix": "raycast",
+        "aiWorktreeDefault": "local",
+        "aiWorktreeDeleteMergedBranches": true,
+        "aiWorktreeInactiveDays": 7,
+        "aiWorktreeMaxCount": 15,
+        "aiWorktreeRemoveMerged": true,
+        "aiWorktreeRenameBranches": true,
+        "aiZoom": 1,
+        "autoArchiveChatsPeriod": "never",
+        "creditsSubscriptionsAnnouncementAcknowledgedAt": null,
+        "durationUntilNewChat": "PT5M",
+        "experimentalWorkspaceChatLifecycle": {},
+        "experimentalWorkspaceDismissedTaskSuggestions": [],
+        "experimentalWorkspaceDoneAfterDays": 7,
+        "experimentalWorkspaceDoneOnMerge": true,
+        "experimentalWorkspaceEnabledAt": null,
+        "experimentalWorkspaceFlyToDone": false,
+        "experimentalWorkspaceShowArchive": false,
+        "experimentalWorkspaceShowDone": true,
+        "experimentalWorkspaceShowExternalAgents": true,
+        "experimentalWorkspaceShowMetadata": false,
+        "experimentalWorkspaceShowSnoozed": true,
+        "experimentalWorkspaceSidebarGrouping": "project",
+        "experimentalWorkspaceSnoozeAcknowledgements": {},
+        "experimentalWorkspaceSnoozes": {},
+        "quickAiAutocompleteInRootSearch": true,
+        "quickAiAutocompletePromptHistory": true,
+        "quickAiChatWindowOpenedAt": null,
+        "quickAiLastHandoffDestination": null,
+        "remoteAiChatEnabled": false,
+        "remoteAiChatKeepAvailable": false,
+        "showAgentsInRootSearch": false,
+        "skillDirectories": [
+          "/Users/yosuke/.claude/skills",
+          "/Users/yosuke/.config/agents/skills",
+          "/Users/yosuke/.agents/skills"
         ]
-      },
-      {
-        "isAskExtensionEnabled": true,
-        "access": "public",
-        "owner": "the-browser-company",
-        "title": "Arc",
-        "commands": [
-          {
-            "enabled": true,
-            "name": "search-history"
-          },
-          {
-            "name": "new-window",
-            "enabled": true,
-            "prefs": [
-              {
-                "required": false,
-                "name": "space",
-                "type": "textfield"
-              }
-            ]
-          },
-          {
-            "enabled": true,
-            "name": "new-blank-window"
-          },
-          {
-            "name": "new-little-arc",
-            "enabled": true,
-            "prefs": [
-              {
-                "name": "url",
-                "required": false,
-                "type": "textfield"
-              },
-              {
-                "name": "engine",
-                "required": false,
-                "type": "dropdown"
-              }
-            ]
-          },
-          {
-            "enabled": true,
-            "name": "search-spaces"
-          },
-          {
-            "enabled": true,
-            "name": "search-tabs"
-          },
-          {
-            "name": "search-space-tabs",
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "name": "search-downloads"
-          },
-          {
-            "name": "new-incognito-window",
-            "enabled": true,
-            "prefs": [
-              {
-                "required": false,
-                "name": "url",
-                "type": "textfield"
-              },
-              {
-                "type": "dropdown",
-                "required": false,
-                "name": "engine"
-              }
-            ]
-          },
-          {
-            "prefs": [
-              {
-                "type": "textfield",
-                "required": false,
-                "name": "url"
-              },
-              {
-                "required": false,
-                "type": "textfield",
-                "name": "space"
-              }
-            ],
-            "enabled": true,
-            "name": "new-tab"
-          },
-          {
-            "name": "menu-bar",
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "prefs": [
-              {
-                "type": "dropdown",
-                "name": "engine",
-                "required": false
-              },
-              {
-                "type": "dropdown",
-                "name": "sorting",
-                "required": false
-              },
-              {
-                "name": "favoritesTabsOrder",
-                "type": "dropdown",
-                "required": false
-              },
-              {
-                "type": "dropdown",
-                "required": false,
-                "name": "pinnedTabsOrder"
-              },
-              {
-                "type": "dropdown",
-                "required": false,
-                "name": "unpinnedTabsOrder"
-              },
-              {
-                "name": "showFavorites",
-                "type": "checkbox",
-                "required": false
-              },
-              {
-                "required": false,
-                "name": "showPinnedTabs",
-                "type": "checkbox"
-              },
-              {
-                "name": "showUnpinnedTabs",
-                "type": "checkbox",
-                "required": false
-              },
-              {
-                "required": false,
-                "name": "showHistory",
-                "type": "checkbox"
-              },
-              {
-                "type": "checkbox",
-                "name": "showSuggestions",
-                "required": false
-              }
-            ],
-            "name": "search"
-          },
-          {
-            "name": "release-notes",
-            "enabled": false
-          },
-          {
-            "name": "boost-gallery",
-            "enabled": false
-          },
-          {
-            "enabled": false,
-            "name": "new-easel"
-          },
-          {
-            "name": "reset-space-tabs",
-            "enabled": false
-          }
-        ],
-        "tools": [
-          {
-            "enabled": true,
-            "name": "new-window"
-          },
-          {
-            "name": "new-blank-window",
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "name": "new-little-arc"
-          },
-          {
-            "enabled": true,
-            "name": "new-incognito-window"
-          },
-          {
-            "enabled": true,
-            "name": "new-tab"
-          },
-          {
-            "enabled": true,
-            "name": "get-spaces"
-          },
-          {
-            "enabled": true,
-            "name": "get-tabs"
-          },
-          {
-            "name": "select-tab",
-            "enabled": true
-          },
-          {
-            "name": "select-space",
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "name": "close-tab"
-          },
-          {
-            "enabled": true,
-            "name": "get-active-space"
-          },
-          {
-            "enabled": true,
-            "name": "search-history"
-          }
-        ],
-        "tokenSets": [],
-        "name": "arc"
-      },
-      {
-        "name": "quit-applications",
-        "commands": [
-          {
-            "name": "index",
-            "enabled": true,
-            "prefs": [
-              {
-                "name": "showQuitAllApplications",
-                "type": "checkbox",
-                "required": false
-              },
-              {
-                "required": false,
-                "type": "textfield",
-                "name": "excludeApplications"
-              }
-            ]
-          }
-        ],
-        "title": "Quit Applications",
-        "access": "public",
-        "owner": "mackopes",
-        "tokenSets": []
-      },
-      {
-        "title": "Bitwarden Vault",
-        "commands": [
-          {
-            "name": "search",
-            "enabled": true,
-            "prefs": [
-              {
-                "type": "dropdown",
-                "name": "primaryAction",
-                "required": false
-              },
-              {
-                "type": "dropdown",
-                "name": "transientCopySearch",
-                "required": false
-              }
-            ]
-          },
-          {
-            "name": "authenticator",
-            "prefs": [
-              {
-                "name": "primaryAction",
-                "type": "dropdown",
-                "required": false
-              }
-            ],
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "prefs": [
-              {
-                "name": "transientCopyGeneratePassword",
-                "type": "dropdown",
-                "required": false
-              }
-            ],
-            "name": "generate-password"
-          },
-          {
-            "name": "generate-password-quick",
-            "enabled": true,
-            "prefs": [
-              {
-                "name": "generatePasswordQuickAction",
-                "type": "dropdown",
-                "required": false
-              },
-              {
-                "name": "transientCopyGeneratePasswordQuick",
-                "type": "dropdown",
-                "required": false
-              }
-            ]
-          },
-          {
-            "name": "create-folder",
-            "enabled": true
-          },
-          {
-            "name": "create-login",
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "name": "lock-vault"
-          },
-          {
-            "enabled": true,
-            "name": "logout-vault"
-          },
-          {
-            "enabled": true,
-            "name": "create-send"
-          },
-          {
-            "enabled": true,
-            "name": "search-sends"
-          },
-          {
-            "name": "receive-send",
-            "enabled": true
-          }
-        ],
-        "owner": "jomifepe",
-        "prefs": [
-          {
-            "type": "password",
-            "required": true,
-            "name": "clientId"
-          },
-          {
-            "name": "clientSecret",
-            "required": true,
-            "type": "password"
-          },
-          {
-            "name": "cliPath",
-            "type": "textfield",
-            "required": false
-          },
-          {
-            "type": "textfield",
-            "required": false,
-            "name": "serverUrl"
-          },
-          {
-            "required": false,
-            "name": "serverCertsPath",
-            "type": "textfield"
-          },
-          {
-            "name": "syncOnLaunch",
-            "type": "checkbox",
-            "required": false
-          },
-          {
-            "required": true,
-            "name": "fetchFavicons",
-            "type": "checkbox"
-          },
-          {
-            "name": "repromptIgnoreDuration",
-            "type": "dropdown",
-            "required": false
-          },
-          {
-            "required": false,
-            "name": "windowActionOnCopy",
-            "type": "dropdown"
-          },
-          {
-            "name": "shouldCacheVaultItems",
-            "type": "checkbox",
-            "required": false
-          }
-        ],
-        "name": "bitwarden",
-        "access": "public",
-        "tokenSets": []
-      },
-      {
-        "access": "public",
-        "prefs": [
-          {
-            "name": "build",
-            "type": "dropdown",
-            "required": false
-          },
-          {
-            "name": "showGitBranch",
-            "type": "checkbox",
-            "required": false
-          },
-          {
-            "type": "dropdown",
-            "required": false,
-            "name": "projectIconStyle"
-          },
-          {
-            "required": false,
-            "name": "showOpenStatus",
-            "type": "checkbox"
-          }
-        ],
-        "name": "zed-recent-projects",
-        "tokenSets": [],
-        "title": "Zed",
-        "commands": [
-          {
-            "enabled": true,
-            "name": "open"
-          },
-          {
-            "name": "search",
-            "enabled": true
-          },
-          {
-            "enabled": true,
-            "name": "open-new-window"
-          }
-        ],
-        "owner": "ewgenius"
       }
-    ],
-    "provider_schemaVersion": 1,
-    "localExtensions": []
-  },
-  "builtin_package_nodeExtension": {
-    "provider_schemaVersion": 1
-  },
-  "remote_package_chart": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_quicklinks": {
-    "enableQuickSearch": false,
-    "packQuicklinks": [],
-    "quicklinks": [
-      {
-        "uuid": "377118D5-55B5-4163-90A4-55CBDAACE569",
-        "isEnabled": true,
-        "name": "Search Google",
-        "openCount": 0,
-        "url": "https://google.com/search?q={argument}",
-        "updatedAt": "2025-06-15T08:50:09Z"
-      },
-      {
-        "uuid": "27A03C60-C8B5-4232-9F56-A18E057EBC93",
-        "url": "https://duckduckgo.com/?q={argument}",
-        "updatedAt": "2025-06-15T08:50:09Z",
-        "isEnabled": true,
-        "name": "Search DuckDuckGo",
-        "openCount": 0
+    },
+    "e:r:apple-shortcuts": {
+      "enabled": true
+    },
+    "e:r:applications": {
+      "enabled": true,
+      "meta": {
+        "autoQuitDefaultIntervalMinutes": 3,
+        "autoQuitRules": [],
+        "disabledDefaultSearchScopes": [],
+        "hotkeyBehavior": "toggle",
+        "quitAppsClosedToTray": true,
+        "recursiveSearch": false,
+        "userSearchScopes": []
       }
-    ],
-    "enableAutoFillLink": false,
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_typingPractice": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_scriptCommands": {
-    "provider_schemaVersion": 1,
-    "scriptCommandsDirectories": [
-      "~/workspace/github.com/YosukeIida/dotfiles/raycast-scripts"
-    ]
-  },
-  "remote_package_stable_diffusion": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_selected-text": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_jira": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_calendar": {
-    "provider_schemaVersion": 1
-  },
-  "remote_package_gemini_image": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_screenshots": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_emoji": {
-    "provider_schemaVersion": 1,
-    "emojis": [
-      {
-        "customKeywords": [],
-        "symbol": "😄"
-      },
-      {
-        "symbol": "😁",
-        "customKeywords": []
-      },
-      {
-        "symbol": "😂",
-        "customKeywords": []
-      },
-      {
-        "symbol": "😊",
-        "customKeywords": []
-      },
-      {
-        "symbol": "😍",
-        "customKeywords": []
-      },
-      {
-        "symbol": "😘",
-        "customKeywords": []
-      },
-      {
-        "symbol": "☺️",
-        "customKeywords": []
-      },
-      {
-        "customKeywords": [],
-        "symbol": "😜"
-      },
-      {
-        "symbol": "🤔",
-        "customKeywords": []
-      },
-      {
-        "symbol": "😒",
-        "customKeywords": []
-      },
-      {
-        "customKeywords": [],
-        "symbol": "😔"
-      },
-      {
-        "customKeywords": [],
-        "symbol": "😳"
-      },
-      {
-        "symbol": "😭",
-        "customKeywords": []
-      },
-      {
-        "symbol": "❤️",
-        "customKeywords": []
-      },
-      {
-        "customKeywords": [],
-        "symbol": "💋"
-      },
-      {
-        "symbol": "👍",
-        "customKeywords": []
+    },
+    "e:r:billing-issues": {
+      "enabled": true
+    },
+    "e:r:browser": {
+      "enabled": true,
+      "meta": {
+        "blockedWebsites": [],
+        "externalWebSocketServerEnabled": true
       }
-    ]
-  },
-  "remote_package_dalle": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_systemCommands": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_fileSearch": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_translator": {
-    "provider_schemaVersion": 1
-  },
-  "remote_package_nano_banana_lite": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_dictionary": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_location": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_contacts": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_quick-ai": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_calculator": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_asana": {
-    "provider_schemaVersion": 1
-  },
-  "builtin_package_default": {
-    "didMigrateWebSearches": true,
-    "enabledFallbackSearchIdentifiers": [
-      "builtin_command_fileSearch_fallbackSearch",
-      "builtin_command_extensionStore_fallbackSearch",
-      "builtin_command_dictionary_defineWord_fallbackSearch",
-      "builtin_command_searchSnippets_fallbackSearch",
-      "raycastQuicklink_377118D5-55B5-4163-90A4-55CBDAACE569",
-      "builtin_command_ask-selected-text_fallbackSearch",
-      "builtin_command_ask-browser_fallbackSearch",
-      "remote_command_dalle_fallbackSearch",
-      "builtin_command_searchEmoji_fallbackSearch",
-      "raycastQuicklink_27A03C60-C8B5-4232-9F56-A18E057EBC93",
-      "remote_command_flux-kontext_fallbackSearch",
-      "builtin_command_ask_calculator_fallbackSearch",
-      "remote_command_stable_diffusion_fallbackSearch",
-      "builtin_command_askFocus_fallbackSearch",
-      "remote_command_flux_fallbackSearch",
-      "builtin_command_ask-location_fallbackSearch",
-      "remote_command_chart_fallbackSearch",
-      "builtin_command_ask_calendar_fallbackSearch",
-      "builtin_command_raycastNotes_ask_fallbackSearch",
-      "builtin_command_open-ai-chat-gpt_fallbackSearch",
-      "remote_command_gpt_image_fallbackSearch",
-      "builtin_command_ask-thinking_fallbackSearch",
-      "builtin_command_translate_fallbackSearch",
-      "builtin_command_searchMenuItems_fallbackSearch",
-      "builtin_command_ask-weather_fallbackSearch",
-      "remote_command_web_fallbackSearch"
-    ],
-    "didMigrateQuicklinkFallbackSearch": true,
-    "installedNativeExtensionIdentifiers": [
-      "builtin_package_media"
-    ],
-    "disabledApps": [
-      {
-        "path": "/System/Volumes/Data/Users/yosuke/Applications/Claude Code URL Handler.app",
-        "identifier": "com.anthropic.claude-code-url-handler"
+    },
+    "e:r:calculator": {
+      "enabled": true,
+      "meta": {
+        "enableColorDetection": true,
+        "enableFlightTracker": true,
+        "enableStockQuotes": true,
+        "enableSyntaxHighlighting": true,
+        "enableTravelTime": true,
+        "enableWeather": true,
+        "remToPxRate": 16,
+        "widgetFlight": {
+          "designator": ""
+        },
+        "workHoursPerDay": 8
       }
-    ],
-    "provider_schemaVersion": 1
-  }
+    },
+    "e:r:calendar": {
+      "enabled": true,
+      "meta": {
+        "disabledCalendars": [],
+        "eventDisplayTolerance": 600,
+        "meetingOptions": {
+          "autoJoin": false,
+          "autoTranscribe": false,
+          "autoTranscribeExclusions": [],
+          "confirmBeforeJoining": true,
+          "openCameraBeforeJoining": false
+        },
+        "menubarOptions": {
+          "hideAfter": "auto",
+          "meetingsOnly": true,
+          "showEvents": "never"
+        }
+      }
+    },
+    "e:r:clipboard-history": {
+      "enabled": true,
+      "meta": {
+        "captureUniversalClipboard": false,
+        "disabledApplications": [
+          {
+            "os": "macos",
+            "raycastAppId": "/System/Library/CoreServices/Applications/Keychain Access.app"
+          },
+          {
+            "os": "macos",
+            "raycastAppId": "/System/Applications/Passwords.app"
+          }
+        ],
+        "historyDuration": "P1W",
+        "textRecognitionEnabled": true
+      }
+    },
+    "e:r:contacts": {
+      "enabled": true,
+      "meta": {
+        "showInRootSearch": false,
+        "sortOrder": "last-name"
+      }
+    },
+    "e:r:developer": {
+      "enabled": true,
+      "meta": {
+        "autoReloadOnSave": true,
+        "defaultEditor": null,
+        "disablePopToRootSearch": false,
+        "keepWindowVisibleDuringDevelopment": false,
+        "openRaycastInDevelopmentMode": true,
+        "useNodeProductionEnvironment": false
+      }
+    },
+    "e:r:dictation": {
+      "enabled": true,
+      "meta": {
+        "allowEnterHotkey": "command-enter-escape",
+        "appContext": true,
+        "audioWhileRecording": null,
+        "autoDetectStyle": true,
+        "builtinStyleFilters": {},
+        "contextAwareInsertion": false,
+        "customInstructions": "",
+        "customVocabulary": [
+          "Raycast"
+        ],
+        "language": "auto",
+        "muteWhileRecording": true,
+        "outputAction": "paste",
+        "rewriteLevel": "light",
+        "sounds": true,
+        "submitAction": "disabled",
+        "submitKey": "enter",
+        "submitKeyword": "send it"
+      }
+    },
+    "e:r:dictionary": {
+      "enabled": true
+    },
+    "e:r:emoji-picker": {
+      "enabled": true,
+      "meta": {
+        "columnCount": 8,
+        "disableInlineEmojiPicker": false,
+        "primaryAction": "paste",
+        "saveAiCustomKeyword": true,
+        "skinTone": "none"
+      }
+    },
+    "e:r:file-search": {
+      "enabled": true,
+      "meta": {
+        "contentSearch": false,
+        "contentSearchEngine": "native",
+        "contentSearchInRootSearch": false,
+        "contentSearchNonLocalVolumes": false,
+        "contentSearchOcrMaxPages": 50,
+        "enforceLowDiskSpaceBlock": false,
+        "ignore": [
+          "*.tmp",
+          "*.temp",
+          "node_modules",
+          "**/tmp/**",
+          "**/temp/**",
+          "**/[Cc]ache/**",
+          "**/[Cc]aches/**",
+          "**/Library/Application Support/**",
+          "**/Mobile Documents/**/PreferenceSync/**",
+          "**/Mobile Documents/**/Application Support/**",
+          "**/.claude/worktrees/**",
+          "**/.codex/worktrees/**",
+          "**/.cursor/worktrees/**",
+          "**/.gemini/worktrees/**",
+          "**/.windsurf/worktrees/**",
+          "**/.local/share/opencode/worktree/**",
+          "**/conductor/workspaces/**",
+          "**/.raycast*/worktrees/**"
+        ],
+        "include": [
+          "/Users/yosuke",
+          "/Applications"
+        ],
+        "includeHiddenFiles": false,
+        "indexNetworkAndRemovableVolumes": true,
+        "keepRemovedVolumeFiles": true,
+        "limitedFileAccessAcknowledgedAt": null,
+        "respectIgnoreFiles": true,
+        "semanticIndexingPaths": [],
+        "semanticIndexingUseFileSearchScope": true,
+        "showInRootSearch": true,
+        "useNtfsScanner": false,
+        "viewState": {
+          "showDetails": true
+        },
+        "walkThreads": 2
+      }
+    },
+    "e:r:games": {
+      "enabled": true,
+      "meta": {
+        "autoHdrEnabled": false,
+        "gameModeEnabled": false
+      }
+    },
+    "e:r:mcp": {
+      "enabled": true,
+      "meta": {
+        "externalServerClients": [],
+        "externalServerEnabled": false,
+        "externalServerHiddenExtensions": [],
+        "externalServerSharedOptInExtensions": []
+      }
+    },
+    "e:r:navigation": {
+      "enabled": true
+    },
+    "e:r:notes": {
+      "enabled": true,
+      "meta": {
+        "escapeKeyBehavior": "closesWindow",
+        "hideWhileScreenSharing": false,
+        "moveCheckedTasksDown": false,
+        "showMenuBarToggle": false,
+        "showPinnedNotesInRootSearch": false,
+        "zoom": 1
+      }
+    },
+    "e:r:organizations": {
+      "enabled": true
+    },
+    "e:r:payment-method-warnings": {
+      "enabled": true
+    },
+    "e:r:preferences": {
+      "enabled": true
+    },
+    "e:r:quicklinks": {
+      "enabled": true,
+      "meta": {
+        "passSelectedTextAsArgument": false,
+        "preferExistingTabs": false,
+        "showPreviews": true
+      }
+    },
+    "e:r:raycast-account": {
+      "enabled": true
+    },
+    "e:r:raycast-core": {
+      "enabled": true,
+      "meta": {
+        "currency": "",
+        "pasteShortcuts": [],
+        "scheduledExportAutoDelete": "never",
+        "scheduledExportFrequency": "none",
+        "scheduledExportSkipOnBattery": true,
+        "showWhatsNew": true,
+        "temperatureUnit": "automatic"
+      }
+    },
+    "e:r:raycast-debug": {
+      "enabled": true
+    },
+    "e:r:raycast-focus": {
+      "enabled": true,
+      "meta": {
+        "allowAllOnEmptyWebsiteAllowlist": false,
+        "playSound": true,
+        "restoreAppsWhenSessionEnds": false,
+        "snoozeDurationMs": 180000
+      }
+    },
+    "e:r:raycast-settings": {
+      "enabled": true
+    },
+    "e:r:raycast-wrapped": {
+      "enabled": true
+    },
+    "e:r:screen-awareness": {
+      "enabled": true,
+      "meta": {
+        "launcherSetupSkippedAt": null,
+        "screenHistoryDisabledApplications": [
+          "com.1password.1password",
+          "com.agilebits.onepassword7",
+          "com.apple.passwords",
+          "com.apple.keychainaccess",
+          "com.bitwarden.desktop",
+          "com.dashlane.dashlanephonefinal",
+          "com.lastpass.lastpass",
+          "com.apple.systempreferences"
+        ],
+        "screenHistoryEnabled": false,
+        "screenHistoryPausedUntil": null,
+        "setupCompletedAt": null,
+        "setupCompletionSource": null
+      }
+    },
+    "e:r:screenshots": {
+      "enabled": true,
+      "meta": {
+        "allowCloudFileOcr": false,
+        "columnCount": 3,
+        "hasActivatedIndexing": false,
+        "hasOpenedSearchScreenshots": false,
+        "includeAllMedia": false,
+        "storageDuration": "unlimited",
+        "textRecognitionEnabled": true
+      }
+    },
+    "e:r:script-commands": {
+      "enabled": true,
+      "meta": {
+        "searchDirectories": [
+          "/Users/yosuke/workspace/github.com/YosukeIida/dotfiles/raycast-scripts"
+        ]
+      }
+    },
+    "e:r:snippets": {
+      "enabled": true,
+      "meta": {
+        "autoExpansionEnabled": true,
+        "completionSound": null,
+        "disabledApplications": [],
+        "expandWithinWords": false,
+        "expansionMode": "Immediately",
+        "injectionDelay": "None",
+        "overrideSystemSnippets": false,
+        "paletteInjectionEnabled": false,
+        "responseTime": "Default",
+        "showPinnedSnippetTagsBar": false
+      }
+    },
+    "e:r:system": {
+      "enabled": true
+    },
+    "e:r:translator": {
+      "enabled": true,
+      "meta": {
+        "defaultSourceLanguage": null,
+        "defaultTargetLanguage": null,
+        "prefillFromSelectedText": false,
+        "primaryAction": "copy"
+      }
+    },
+    "e:r:trial-nudges": {
+      "enabled": true,
+      "meta": {
+        "blackFridayPromoPreview": false,
+        "featureNudgePreview": null,
+        "trialScenario": null
+      }
+    },
+    "e:r:typing-practice": {
+      "enabled": true
+    },
+    "e:r:urls": {
+      "enabled": true
+    },
+    "e:r:web-searches": {
+      "enabled": true
+    },
+    "e:r:window-management": {
+      "enabled": true,
+      "meta": {
+        "autoCloseEmptyDesktops": false,
+        "cycleMode": "displays",
+        "innerGap": 0,
+        "outerGap": 0,
+        "respectStageManager": false
+      }
+    },
+    "e:r:windows-run": {
+      "enabled": true,
+      "meta": {
+        "shell": null
+      }
+    },
+    "e:r:windows-taskbar": {
+      "enabled": false,
+      "meta": {
+        "disableWindowsTaskbar": false,
+        "position": "bottom",
+        "showTaskbar": false,
+        "sidebar": false,
+        "size": "regular",
+        "taskbars": {},
+        "widgets": {
+          "center": [
+            "desktops"
+          ],
+          "end": [
+            "media",
+            "volume",
+            "clock"
+          ],
+          "start": [
+            "raycast",
+            "weather"
+          ]
+        }
+      }
+    }
+  },
+  "nodeExtensions": [
+    {
+      "author": "thomas",
+      "name": "color-picker",
+      "uuid": "40ebc708-964f-473b-8d19-d4e9cbd27ae9"
+    }
+  ],
+  "quicklinks": [
+    {
+      "link": "https://google.com/search?q={argument}",
+      "name": "Search Google"
+    },
+    {
+      "link": "https://duckduckgo.com/?q={argument}",
+      "name": "Search DuckDuckGo"
+    }
+  ]
 }
