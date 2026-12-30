@@ -31,12 +31,36 @@ if [ ! -f "$plugins_file" ]; then
   exit 0
 fi
 
+git_plugin_is_current() {
+  local plugin="$1" name="${1%@*}" marketplace="${1##*@}" version url ref clone latest
+  local cache="${CODEX_HOME:-$HOME/.codex}/plugins/cache/$marketplace/$name"
+  compgen -G "$cache/*/.git" >/dev/null || return 1
+
+  IFS=$'\t' read -r version url ref < <(
+    codex plugin list --json -m "$marketplace" </dev/null | jq -r --arg id "$plugin" '
+      .installed[]
+      | select(.pluginId == $id and .enabled and .source.source == "git")
+      | [.version, .source.url, (if .source.ref then "refs/heads/" + .source.ref else "HEAD" end)]
+      | @tsv'
+  ) || return 1
+
+  clone="$cache/$version"
+  [ -d "$clone/.git" ] || return 1
+  latest="$(git ls-remote "$url" "$ref" </dev/null | cut -f1)" || return 1
+  [ -n "$latest" ] && [ "$(git -C "$clone" rev-parse HEAD)" = "$latest" ]
+}
+
 while IFS= read -r plugin; do
   case "$plugin" in
     ""|\#*)
       continue
       ;;
   esac
+
+  if git_plugin_is_current "$plugin"; then
+    echo "Codex plugin is up to date: $plugin"
+    continue
+  fi
 
   echo "ensuring Codex plugin: $plugin"
   codex plugin add "$plugin" --json >/dev/null
