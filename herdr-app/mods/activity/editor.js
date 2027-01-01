@@ -6,8 +6,8 @@ import { div, image } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState, Scrollbar, v_virtual_list, TextView, h_resizable, resizable_panel } from "gpui-base";
 import { exec, readTextFile, writeTextFile, watchFolder, theme, settings, shared, setShared, props, run, panes, nextCommand, home } from "herdr";
 import { iconButton, icon, READ, AREA, editorKey, setEditorSpec, fileImage, segmented } from "./common.js";
-import { Viewer, viewerKind, human, openExternally } from "./viewer.js";
-import { writeRemoteText, stat } from "./io.js";
+import { Viewer, viewerKind, human } from "./viewer.js";
+import { writeRemoteText, stat, openExternally } from "./io.js";
 import { splitMath, drawn, draw } from "./math.js";
 import { inlineMath } from "./tex.js";
 

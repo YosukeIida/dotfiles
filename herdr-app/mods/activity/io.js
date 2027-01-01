@@ -72,6 +72,14 @@ export async function fetchToCache(path, on, ext, progress) {
   throw new Error("Download took too long");
 }
 
+export const extOf = (path) => { const n = path.split("/").pop(); return n.includes(".") ? n.split(".").pop().toLowerCase() : ""; };
+
+// Opens a file with the desktop's default app; a remote file is downloaded first.
+export async function openExternally(path, on, local) {
+  const file = local ?? (on ? await fetchToCache(path, on, extOf(path)) : path);
+  await exec("xdg-open", [file]).catch(() => exec("open", [file]));
+}
+
 // Run on the remote machine: refuses if the file changed since it was opened,
 // then writes stdin into it in place (keeping its owner and permissions).
 const REMOTE_SAVE = `p=$1; want=$2

@@ -1,1 +1,1 @@
-{ "place": "none", "title": "Activity" }
+{ "place": "none", "title": "Activity", "link_handlers": [{ "kind": "file", "pattern": "(?i)\\.html?$" }] }

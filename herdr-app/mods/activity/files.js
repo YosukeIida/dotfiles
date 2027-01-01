@@ -11,7 +11,7 @@ import { MOD, editorSpec, location, locationKey, basename, openInEditor, iconBut
 
 import { OP, CLIP, request, openDialog, menuHeight } from "./fileops.js";
 import { transfer, pasteImage, remove, rename, create, copyFilesToSystem, readSystemClipboard, sameMachine, sh, SEP } from "./io.js";
-import { openExternally } from "./viewer.js";
+import { openExternally } from "./io.js";
 
 const PER_FOLDER = 500, TOTAL = 5000;
 const STATUS = ["--no-optional-locks", "-c", "core.fsmonitor=false", "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=normal"];

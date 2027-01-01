@@ -6,14 +6,13 @@ import { div, image } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar, v_virtual_list } from "gpui-base";
 import { exec } from "herdr";
 import { iconButton } from "./common.js";
-import { fetchToCache, stat, sh, cacheDir, ensureCache, unique, CACHE_REL } from "./io.js";
+import { fetchToCache, openExternally, extOf, stat, sh, cacheDir, ensureCache, unique, CACHE_REL } from "./io.js";
 
 const IMAGE = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "svg", "tif", "tiff", "avif"]);
 const MEDIA = new Set(["mp4", "mkv", "webm", "mov", "avi", "m4v", "mp3", "wav", "flac", "ogg", "m4a", "aac", "opus"]);
 // Formats GPUI can't draw itself: converted to PNG with ffmpeg first.
 const CONVERT = new Set(["tif", "tiff", "avif", "ico"]);
 
-export const extOf = (path) => { const n = path.split("/").pop(); return n.includes(".") ? n.split(".").pop().toLowerCase() : ""; };
 export function viewerKind(path) {
   const ext = extOf(path);
   if (ext === "pdf") return "pdf";
@@ -26,12 +25,6 @@ const rel = (abs) => `${CACHE_REL}/${abs.split("/").pop()}`;
 export const human = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(1)} MB` : `${(n / 1073741824).toFixed(2)} GB`;
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 3, 4];
 const step = (z, d) => d > 0 ? ZOOMS.find((x) => x > z + 1e-6) ?? z : [...ZOOMS].reverse().find((x) => x < z - 1e-6) ?? z;
-
-// Opens a file with the desktop's default app; a remote file is downloaded first.
-export async function openExternally(path, on, local) {
-  const file = local ?? (on ? await fetchToCache(path, on, extOf(path)) : path);
-  await exec("xdg-open", [file]).catch(() => exec("open", [file]));
-}
 
 export class Viewer {
   constructor(kind, spec, opts = {}) {

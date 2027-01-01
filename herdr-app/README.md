@@ -65,6 +65,7 @@ Herdr app の自作の layout と、それが使う mod。darwin-switch が `ins
 - Markdown は Preview で開く。Preview・Side by side・Edit を切り替えるボタンを並べた（`common.js` の `segmented`）
 - Markdown の Preview で、別の行の数式（`$$…$$`、`\[…\]`）を RaTeX の `ratex-svg` で SVG にして表示する（`math.js`）。`ratex-svg` は dotfiles の `homebrew.nix` が `yosukeiida/casks-personal/ratex` で入れる。文中の数式（`$…$`）は Unicode の文字に置き換えて表示する（`tex.js`。ギリシャ文字・記号・上付きと下付き・`\frac` を a/b に）。Herdr app の Markdown の表示は、文中の画像も `<sub>`・`<sup>` も描かないため。確認は `nix run nixpkgs#bun -- tests/tex.test.mjs`
 - HTML のファイルは、開くと既定のブラウザでも開く。editor の pane にはソースと「Open in browser」のボタンを出す
+- リモートの端末に出た HTML のパスを Cmd-click すると、手元にコピーして既定のブラウザで開く（`link.js`。layout の `link_handlers` で有効になる）。手元の端末では何もせず、Herdr app の既定の動作に任せる。コピーするのは 1 ファイルだけなので、相対リンク先は開けない。確認は `nix run nixpkgs#bun -- tests/link-path.test.mjs`
 - PDF のページに付けていた Ctrl+ホイールの拡大（`on_scroll_wheel`）を、ページの外側の要素に移した（`viewer.js`）。`v_virtual_list` の renderer の中で handler を付けると例外になり、PDF のページが 1 枚も描かれなかった
 - Files の定期の再読み込み（`files.js` の `REFRESH`）で、開いたフォルダの中身が 1 つ前に開いたフォルダのものにずれる不具合を直した。JS が先頭に root（`""`）を渡しているのに、shell の側でも root を足しており、root の一覧が 2 回出ていた
 
