@@ -40,6 +40,20 @@ export async function stat(path, on) {
   return { size, mtime };
 }
 
+const FIND_FILE = `cwd=$1; shift
+for p; do
+  case $p in "~/"*) p=$HOME/\${p#"~/"} ;; /*) ;; *) [ -n "$cwd" ] || continue; p=$cwd/$p ;; esac
+  [ -f "$p" ] && { d=$(cd "$(dirname "$p")" && pwd) && printf '%s/%s' "\${d%/}" "$(basename "$p")"; exit; }
+done
+exit 44`;
+
+export async function findFile(paths, cwd, on) {
+  const r = await sh(FIND_FILE, [cwd ?? "", ...paths], { on });
+  if (r.code === 44) return null;
+  if (r.code !== 0) throw new Error(r.stderr.trim() || "Cannot look up the file");
+  return r.stdout;
+}
+
 /**
  * Puts a copy of a file under the cache and resolves with its path, absolute.
  * Local files are copied (fast); remote ones are downloaded in the background

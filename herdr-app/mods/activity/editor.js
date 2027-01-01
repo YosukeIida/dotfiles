@@ -108,6 +108,10 @@ export default class EditorPane {
       font_family: settings().font_family, font_size: 13,
       syntax: { keyword: t.ansi5, string: t.ansi2, comment: t.dim, function: t.ansi4, type: t.ansi3, number: t.ansi1, constant: t.ansi6, boolean: t.ansi6 },
     });
+    if (spec.line) {
+      const start = text.split("\n").slice(0, spec.line - 1).reduce((n, l) => n + l.length + 1, 0);
+      if (start <= text.length && start <= MAX_EDIT) this.code.set_selected_range({ start, end: start });
+    }
     this.code.on("change", (_e, cx) => {
       const dirty = this.code.value() !== this.original;
       if (dirty !== this.dirty) { this.dirty = dirty; if (!dirty && this.pending !== null) this.sync(cx); cx.notify(); }

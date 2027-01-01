@@ -1,7 +1,6 @@
-export function linkPath(raw, cwd) {
+export function linkCandidates(raw) {
   const uri = /^file:\/\/[^/]*(\/[^?#]*)/i.exec(raw);
-  const path = uri ? decodeURIComponent(uri[1]) : raw.replace(/(\.html?)[:#].*$/i, "$1");
-  if (path.startsWith("/")) return path;
-  if (path.startsWith("~/")) return path.slice(2);
-  return cwd ? `${cwd.replace(/\/$/, "")}/${path}` : null;
+  if (uri) return [decodeURIComponent(uri[1])];
+  const bare = raw.replace(/(?::\d+(?:-\d+|:\d+)?|#L\d+(?:-L?\d+)?)$/i, "");
+  return bare === raw ? [raw] : [raw, bare];
 }

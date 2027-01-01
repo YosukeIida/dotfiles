@@ -88,8 +88,8 @@ export function setEditorSpec(key, spec) {
 // Opens a file (or a diff): in the workbench's editor area, else in the editor
 // pane of the current tab (reused like VS Code's preview tab, else split in).
 // spec: { kind: "file" | "diff", path (absolute), root, rel, on, staged?, line? }
-export function openInEditor(spec) {
-  const key = editorKey();
+export function openInEditor(spec, from) {
+  const key = !hasArea() && from?.tab ? from.tab : editorKey();
   if (!key) return;
   setEditorSpec(key, spec);
   if (hasArea()) {
@@ -98,7 +98,7 @@ export function openInEditor(spec) {
   }
   const editor = panes().find((p) => p.tab === key && p.mod === MOD);
   if (editor) run("pane.focus", { pane: editor.pane });
-  else run("pane.split", { direction: "right", mod: MOD, props: { view: "editor", tab: key } });
+  else run("pane.split", { ...(from?.pane ? { pane: from.pane } : {}), direction: "right", mod: MOD, props: { view: "editor", tab: key } });
 }
 
 // A small square icon button.
